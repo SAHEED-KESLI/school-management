@@ -1,51 +1,46 @@
-# School Management System — Architecture (High-Level Design)
+# Lighthouse Schools — Architecture (High-Level Design)
 
-**Status:** Draft for approval (per project rule: no code is built before this document is approved)
+**Status:** Draft for approval (no code is built before approval)
 **Scale:** Single school · ~500 students · ~30 teachers · ~5 admins · ~500 parents
-**Style:** Modular Monolith, not microservices.
+**Style:** Modular monolith. One Django service, one PostgreSQL, one Redis.
 
 ---
 
 ## 1. Design Goals
 
-1. **Right-sized.** One Django service, one PostgreSQL 16, one Redis. This is not a multi-tenant SaaS and should not carry its cost or complexity.
-2. **Correctness over cleverness.** Money and grades are integrity-critical: webhook-verified payments and role-gated writes are non-negotiable.
-3. **Cheap phones, low data.** Small SPA bundle, server-side pagination, lazy routes, compressed assets.
-4. **One contract.** The backend publishes OpenAPI; the frontend is a single typed client against it.
+1. **Right-sized** for a single school — no microservices, no Kubernetes.
+2. **Correctness first** for money (Paystack webhook) and grades (publish & lock).
+3. **Cheap phones, low data** — small bundle, lazy routes, server-side pagination, stacked cards on mobile.
+4. **One contract** — backend publishes OpenAPI; one typed frontend client.
 
 ---
 
-## 2. System Components
+## 2. Components (Qudra stack)
 
 | # | Component | Technology | Responsibility |
 | --- | --- | --- | --- |
-| 1 | **Client** (web/mobile) | Vite 6+ · React Router 7 · TypeScript strict · Tailwind v4 · shadcn/ui | Renders role-specific dashboards; holds no business rules; all transport via one API client. |
-| 2 | **Reverse proxy** (same-origin) | Nginx / platform proxy | Serves the SPA and proxies `/api/*` + `/media/*` to the API, so the browser is always same-origin (no CORS in the critical path). |
-| 3 | **API** | Python 3.13 · Django 6 · DRF · simplejwt · drf-spectacular | HTTP-only views; role enforcement; request validation; response envelope. |
-| 4 | **Primary DB** | PostgreSQL 16 (`psycopg` 3) | Single source of truth for users, students, teachers, classes, attendance, grades, fees. |
-| 5 | **Cache / Broker** | Redis | Django cache (dashboard aggregates, hot lists) and Celery broker. |
-| 6 | **Async workers** | Celery 5 (worker + beat) | Report-card PDF generation, email/SMS dispatch, invoice generation, scheduled reminders. |
-| 7 | **Object storage** | S3-compatible (`django-storages` + `boto3`) | Report-card and receipt PDFs. Only keys/URLs are stored in the DB. |
-| 8 | **External — Payments** | Paystack | Card/bank payment initiation + **webhook** that is the only authority for marking a payment paid. |
-| 9 | **External — Notifications** | SMTP email + SMS gateway | Parent announcements and payment receipts (dispatched by Celery, never blocking a request). |
-
-> See `docs/diagram.mmd` for the numbered 1–8 flow diagram.
+| 1 | `apps/web` (frontend) | Vite 6+ · React Router 7 · TypeScript strict · Tailwind v4 · shadcn/ui | Role-scoped SPA; all screens; single API client; TanStack Query + react-hook-form/zod. |
+| 2 | Reverse proxy | Nginx / platform proxy | Serve SPA; proxy `/api/*` + `/media/*` same-origin (no CORS in critical path). |
+| 3 | `services/api` (backend) | Python 3.13 · Django 6 · DRF · simplejwt · drf-spectacular | HTTP-only views → serializers (validate) → services (writes/transactions) → selectors (reads). |
+| 4 | Primary DB | PostgreSQL 16 (`psycopg` 3) | Single source of truth: users, students, parents, teachers, classes, subjects, attendance, grades, fees/invoices/payments, timetable, announcements. |
+| 5 | Cache / broker | Redis | Dashboard aggregates + hot lists cache; Celery broker. |
+| 6 | Async tasks | Celery 5 (worker + beat) | Report-card & receipt PDF generation, SMS/email dispatch, invoice generation, reminders. |
+| 7 | Object storage | S3-compatible (`django-storages` + `boto3`) | Report-card and receipt PDFs — DB stores only keys/URLs. |
+| 8 | External — Paystack | Paystack API + webhook | Payment initiation; **webhook is the only authority for marking a payment paid**. |
 
 ---
 
-## 3. Backend Structure (Modular Monolith)
-
-One Django project, one app per bounded context (Qudra §5 styleguide):
+## 3. Backend modular monolith
 
 ```text
 services/api/
-├── config/            # settings.py, urls.py, celery.py, wsgi.py
-├── users/             # User, roles, auth, profiles (student/teacher/parent)
+├── config/            # settings, urls, celery, wsgi
+├── users/             # User (role), Parent, auth
 ├── students/
-├── teachers/
+├── teachers/          # Teacher (private salary)
 ├── classes/           # SchoolClass, Subject, ClassSubject, Enrollment
 ├── attendance/
-├── grades/            # Grade, ReportCard, publishing
+├── grades/            # Grade (state: draft→submitted→published→locked), ReportCard
 ├── payments/          # FeeItem, Invoice, Payment, Paystack client, webhook
 ├── timetable/
 ├── announcements/
@@ -53,132 +48,119 @@ services/api/
 └── common/            # envelope, pagination, renderers, permissions, storage
 ```
 
-Layering (Qudra §5.1): **Views** (HTTP only) → **Serializers** (validate/shape) → **Services** (writes, transactions) → **Selectors** (reads). No business logic in views or serializers.
+Layering: **Views** (HTTP only) → **Serializers** (validate/shape; never expose salary to non-admin) → **Services** (writes, transactions) → **Selectors** (reads, role-scoped).
 
 ---
 
-## 4. API Conventions
+## 4. API conventions
 
-- Base path: `/api/v1/`. Ops: `/health` (DB-aware), `/api/schema/`, `/api/docs/`.
-- Response envelope: `{ "success": true, "message": "...", "data": { ... } }`.
-- Pagination: `?page=` → `{ "total_count", "next", "previous", "results" }`.
-- Auth: `Authorization: Bearer <access>`; `POST /auth/refresh` rotates the pair.
-- Errors: HTTP status + envelope; field errors as `"field": "message"`; never leak stack traces.
-- Full endpoint list: `docs/API_CONTRACT.md`.
-
----
-
-## 5. Data Flows
-
-### 5.1 Attendance (teacher marks a class)
-1. Teacher opens attendance for a class/date; SPA calls `GET /attendance?class=&date=` (selector reads Postgres, cached in Redis for 60s).
-2. Teacher submits marks → `POST /attendance` (service enforces teacher-owns-class and unique (student, date)).
-3. Service writes rows transactionally; invalidates Redis cache for that class/date.
-4. Parent later reads `GET /attendance/my-child` (read-only, scoped by guardian link).
-
-### 5.2 Fee payment (Paystack) — integrity-critical
-1. Parent calls `POST /payments/initialize` with an invoice → service creates a `Payment` in `pending` and asks Paystack for a transaction reference/URL.
-2. Parent completes payment on Paystack.
-3. **Paystack calls `POST /payments/webhook`**. The service verifies the request signature **and** re-queries Paystack server-side for the authoritative status.
-4. Only on verified `success` does the service (idempotently, keyed on the reference) mark the payment `success`, update the invoice, and enqueue receipt generation.
-5. Failed/cancelled webhooks leave the payment `failed`/`pending` — never `paid`. The client redirect/callback (`FR-8.4`) is informational only and cannot change state.
-
-### 5.3 Report card generation (async)
-1. Admin publishes results for a term → results locked; `POST /report-cards/generate` enqueues a Celery task (payload = student IDs + term).
-2. Worker renders the PDF (server-side template → WeasyPrint/ReportLab), uploads to object storage, and writes back the **key + signed URL** to `ReportCard`.
-3. Student/parent requests `GET /report-cards/{id}/download` → API returns a short-lived signed URL; the browser fetches the PDF directly from storage.
+- Base `/api/v1/`; ops `/health`, `/api/schema/`, `/api/docs/`.
+- Envelope `{ "success": true, "message": "...", "data": {...} }`.
+- Pagination `?page=` → `{ total_count, next, previous, results }`.
+- Auth `Authorization: Bearer <access>`; `POST /auth/refresh` rotates.
+- Role check on every endpoint; student/parent scoped to own/linked-child records server-side.
 
 ---
 
-## 6. Tech Stack Mapping (Qudra)
+## 5. Screen → Route Mapping (apps/web)
 
-| Concern | Qudra choice | Used here |
+> Every Stitch screen maps to a React Router 7 route. Shells: `AdminShell` (sidebar + top bar), `TeacherShell`, `ParentShell`, `StudentShell` (top bar + bottom nav on mobile).
+
+| # | Stitch screen (reference) | Route in `apps/web` |
 | --- | --- | --- |
-| Language (FE) | TypeScript `strict: true` | Yes |
-| SPA runtime | Vite 6+ + React Router 7 | Yes (authenticated dashboard — no SSR needed) |
-| Styling | Tailwind v4 (CSS-first) + shadcn/ui | Yes |
-| Server state | TanStack Query | Yes |
-| Forms | react-hook-form + zod | Yes |
-| Language (BE) | Python 3.13 | Yes |
-| Framework | Django 6 + DRF | Yes |
-| Auth | djangorestframework-simplejwt | Yes (rotating refresh + blacklist) |
-| API docs | drf-spectacular | Yes |
-| DB | PostgreSQL 16 | Yes (never SQLite) |
-| Async | Celery 5 + Redis | Yes (worker + beat, same image) |
-| Files | S3-compatible (django-storages + boto3) | Yes (report cards, receipts) |
-| Server | Gunicorn (+ WhiteNoise) | Yes |
-| Lint / test | ruff · pytest (+pytest-django) | Yes |
-| Packaging | uv + pyproject (BE) · pnpm + Turborepo (FE) | Yes |
-
-**Never used:** Node/Express backend, Supabase, Firebase, MongoDB, Next.js, SQLite.
+| 1 | Login (`auth-login/Login.html`) | `/login` |
+| 2 | Forgot / Reset Password (`auth-forgot-password/ForgotPassword.html`) | `/forgot-password` · `/reset-password` |
+| 3 | Notifications (`shared-states/NotificationsAndErrors.html`) | `/notifications` |
+| 4 | 404 Error (`shared-states/…`) | `*` (catch-all) |
+| 5 | Access Denied (`shared-states/…`) | `/access-denied` |
+| 6 | Admin Dashboard (`admin-dashboard/AdminDashboard.html`) | `/admin/dashboard` |
+| 7 | Students — Directory (`admin-students/Students.html`) | `/admin/students` |
+| 8 | Students — Multi-step Enroll | `/admin/students/new` |
+| 9 | Students — Profile | `/admin/students/:id` |
+| 10 | Teachers & Classes (`admin-teachers-classes/TeachersAndClasses.html`) | `/admin/teachers-classes` |
+| 11 | Fees & Paystack (`admin-fees-payments/FeesAndPayments.html`) | `/admin/fees` |
+| 12 | Results & Timetable (`admin-results-timetable/ResultsAndTimetable.html`) | `/admin/results-timetable` |
+| 13 | Announcements (`admin-announcements/Announcements.html`) | `/admin/announcements` |
+| 14 | Teacher Dashboard (`teacher-dashboard/TeacherDashboard.html`) | `/teacher/dashboard` |
+| 15 | Attendance Entry (`teacher-attendance/AttendanceEntry.html`) | `/teacher/attendance` |
+| 16 | Grades Entry (`teacher-grades/GradesEntry.html`) | `/teacher/grades` |
+| 17 | Teacher Schedule & Announcements (`teacher-schedule/TeacherSchedule.html`) | `/teacher/schedule` |
+| 18 | Parent Dashboard (`parent-dashboard/ParentDashboard.html`) | `/parent/dashboard` |
+| 19 | Parent School Fees (`parent-fees/ParentFees.html`) | `/parent/fees` |
+| 20 | Parent Academics (`parent-academics/ParentAcademics.html`) | `/parent/academics` |
+| 21 | Student Dashboard (`student-dashboard/StudentDashboard.html`) | `/student/dashboard` |
+| 22 | Student Academics (`student-academics/StudentAcademics.html`) | `/student/academics` |
 
 ---
 
-## 7. Monorepo Layout
+## 6. Component interactions
 
-```text
-school-management/
-├── apps/web/                # Vite + React Router 7 SPA
-├── services/api/            # Django 6 project
-├── packages/
-│   ├── ui/                  # shared shadcn primitives + design tokens
-│   ├── api-client/          # typed client, envelope, JWT refresh
-│   └── contracts/           # zod schemas / OpenAPI-derived types
-├── infra/
-│   ├── docker/              # Dockerfiles, entrypoints
-│   └── compose/             # local dev compose (Postgres, Redis, api, web, worker, beat)
-├── docs/
-├── turbo.json
-├── pnpm-workspace.yaml
-└── README.md
+```
+Browser (React SPA)
+   │  HTTPS /api/v1 (same-origin via proxy)
+   ▼
+Django + DRF ── auth (simplejwt) + role check
+   │  ├── SELECT (selectors) → PostgreSQL 16
+   │  ├── cache → Redis
+   │  ├── enqueue → Redis broker → Celery worker
+   │  │        └── PDF render → S3 (key/URL stored in DB)
+   │  │        └── email/SMS dispatch
+   │  └── payments: initialize → Paystack; webhook (verified) → mark paid
+   ▼
+External: Paystack · S3 · Email/SMS
 ```
 
-- Python is **not** a pnpm workspace: `services/api` owns its `uv.lock`.
-- `packages/*` are source-only, consumed via workspace protocol.
-- Path-filtered CI: UI-only changes don't rebuild the API.
+---
+
+## 7. Data flows (traced from Stitch)
+
+### 7.1 Attendance (Teacher)
+1. `GET /attendance?class=&date=` → selector reads roster (cached).
+2. Teacher toggles Present/Absent/Late/Excused chips → `POST /attendance` (service enforces teacher-owns-class, UNIQUE student+date).
+3. Transactional write; invalidate cache; success toast.
+
+### 7.2 Fees payment (Paystack)
+1. Parent `POST /payments/initialize` → Payment in `pending`, Paystack returns authorization URL.
+2. Parent completes payment on Paystack.
+3. **Paystack calls `POST /payments/webhook`** → verify signature + server-side status → idempotent (UNIQUE `reference`) mark `success` → update invoice → enqueue receipt PDF.
+4. Failed webhook leaves `failed`/`pending` — never `paid`. Client callback is informational only.
+
+### 7.3 Results publish & report cards
+1. Teacher `POST /grades` (CA1+CA2+Exam) → state `submitted`.
+2. Admin `POST /results/publish` → state `published` → `Publish & Lock` → `locked`.
+3. Admin `POST /report-cards/generate` → Celery renders PDFs → upload to S3 → write key back.
+4. Parent/student `GET /report-cards/:id/download` → short-lived signed URL → direct PDF download.
 
 ---
 
-## 8. Tradeoffs & Decisions
+## 8. Tradeoffs
 
 | Decision | Chosen | Alternative | Why |
 | --- | --- | --- | --- |
-| Architecture | Modular monolith | Microservices / serverless | 500 students needs one well-built service; monolith gives transactions and simpler ops. |
-| Frontend | Vite SPA | Next.js SSR | Authenticated, low-SEO internal tool; smaller, no server needed. |
-| DB | PostgreSQL | SQLite / MySQL | Transactions, `UNIQUE` constraints, `SELECT ... FOR UPDATE` for payment idempotency; SQLite is banned by project rules. |
-| Payments | Mark paid only on **verified webhook** | Trust client callback | Prevents "failed payment marked paid" (NFR-4); webhook is the single source of truth. |
-| Files | Object storage (key/URL) | Store PDFs as BLOBs in DB | "Never store files in DB" rule; signed URLs keep storage cheap and downloads fast. |
-| Async | Celery + Redis | In-request threads | PDF rendering and bulk email must not block or time out web requests. |
-| Identity | JWT (simplejwt) | Server sessions | Stateless, works cleanly with a mobile-first SPA; refresh rotation limits blast radius. |
-| Salary privacy | Admin-scoped serializer + role-gated endpoint | Hide in UI only | NFR-2 requires server-side enforcement, not just UI hiding. |
-| Envelope | `{ success, message, data }` | Bare JSON | Project rule; one shape the client unwraps. |
+| Architecture | Modular monolith | Microservices | Single school; transactions + simple ops. |
+| Frontend | Vite SPA | Next SSR | Authenticated tool, no SEO; smaller & no server. |
+| DB | PostgreSQL 16 | SQLite/MySQL | Transactions, UNIQUE constraints, `SELECT … FOR UPDATE`; SQLite banned. |
+| Payments | Mark paid only on verified webhook | Trust client callback | Prevents "failed marked paid"; webhook is single source of truth. |
+| Files | Object storage (key/URL) | BLOBs in DB | "Never store files in DB"; signed URLs. |
+| Async | Celery + Redis | In-request threads | PDF/SMS must not block web requests. |
+| Salary privacy | Private field + admin/self serializer | UI-only hiding | NFR-2 requires server-side enforcement. |
+| Grade state | `draft→submitted→published→locked` | Single boolean | Matches Stitch: Draft / Submit / Publish / Lock. |
 
 ---
 
 ## 9. Security
 
-- HTTPS only; `DEBUG=False`; explicit `ALLOWED_HOSTS`/`CORS_ALLOWED_ORIGINS`.
-- Short-lived access token + rotating refresh (blacklist on logout).
-- **Every endpoint checks role** (admin / teacher / student / parent) in permissions and again in services/selectors.
-- Student/parent read scoping enforced by the linked guardian/student relationships, not by client-provided IDs.
-- Secrets (Paystack keys, DB URL, SMTP) in the server env store, never in code, images, or logs.
-- Uploads validated; private PDFs served via short-lived signed URLs.
-- Rate limiting on auth and payment endpoints; audit trail for admin writes.
-- Migrations run once at deploy (`RUN_MIGRATIONS=False` on workers).
+- HTTPS; `DEBUG=False`; explicit `ALLOWED_HOSTS`/CORS; JWT rotation + blacklist.
+- Every endpoint checks role (admin/teacher/student/parent) in permissions and services.
+- Salary never serialized except for admin or the owner; student/parent scoping by linked records, never client IDs.
+- Secrets (Paystack keys, DB URL, SMTP) in server env; never in code/images/logs.
+- Migrations run once at deploy; workers `RUN_MIGRATIONS=False`.
 
 ---
 
-## 10. Scale & Performance Notes
+## 10. Deployment shape
 
-- Single Django API (2–3 Gunicorn workers) and a small Postgres/Redis comfortably handle 500 students; no caching complexity beyond dashboard aggregates and hot lists.
-- Under-2s dashboards (NFR-1) come from: indexed queries (see `DATA_MODEL.md`), server-side pagination, Redis-cached aggregates, and a small, code-split SPA bundle.
-- Low-data phones (NFR-5) come from: lazy-loaded routes, compressed assets, paginated lists, and signed-URL downloads that bypass the API for large PDFs.
-
----
-
-## 11. Deployment Shape (single school)
-
-- **Containers:** `web` (static SPA behind proxy), `api` (Gunicorn), `worker`, `beat` (Celery, same image as api, different command).
-- **Infra:** one managed Postgres 16, one Redis, one object-storage bucket.
-- **Health:** `/health` returns `{"status":"ok","database":"ok"}` and 503 when the DB is down.
-- Local dev via `infra/compose` (Postgres + Redis + api + web + worker + beat); production via Docker/DO Swarm per the Qudra playbook.
+- Containers: `web` (static SPA), `api` (Gunicorn), `worker` + `beat` (Celery, same image).
+- One managed Postgres 16 + one Redis + one object-storage bucket.
+- `/health` → `{"status":"ok","database":"ok"}` (503 when DB down).
+- Local dev via `infra/compose`.

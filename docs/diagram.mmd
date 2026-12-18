@@ -1,31 +1,17 @@
-flowchart TD
-    subgraph Client["Client — Browser / Cheap Android"]
-        N1["1. User (Admin / Teacher / Student / Parent)"]
-        N2["2. Vite + React Router 7 SPA (shadcn/ui, Tailwind v4)"]
-    end
-
-    subgraph API["API Layer"]
-        N3["3. Reverse Proxy — same-origin /api/v1 + /media"]
-        N4["4. Django 6 + DRF (JWT auth + role checks, envelope)"]
-    end
-
-    subgraph Data["Data Layer"]
-        N5["5. Redis — cache + Celery broker"]
-        N6["6. PostgreSQL 16 — primary store"]
-    end
-
-    subgraph Async["Async & External"]
-        N7["7. Celery Worker + Beat (PDF, email, SMS, reminders)"]
-        N8["8. Paystack (payments) + Object Storage (PDFs) + Email/SMS"]
-    end
+graph TD
+    N1["1. Login — email + password, role-based redirect"]
+    N2["2. Dashboard — Admin / Teacher / Parent / Student"]
+    N3["3. Attendance — teacher marks Present / Absent / Late / Excused"]
+    N4["4. Grades — teacher enters CA1 (20) + CA2 (20) + Exam (60)"]
+    N5["5. Publish & Lock — admin locks term results"]
+    N6["6. Fees — parent views invoice and pays via Paystack"]
+    N7["7. Payment — Paystack webhook verifies (success)"]
+    N8["8. Receipt / Report Card — download PDF"]
 
     N1 --> N2
-    N2 -->|"HTTPS /api/v1"| N3
+    N2 --> N3
     N3 --> N4
-    N4 -->|"cache read/write"| N5
-    N4 -->|"SQL (transactions)"| N6
-    N4 -->|"enqueue task"| N7
-    N7 -->|"read/write"| N6
-    N7 -->|"render + upload PDF"| N8
-    N8 -->|"signature-verified webhook"| N4
-    N7 -->|"send email/SMS"| N8
+    N4 --> N5
+    N5 --> N6
+    N6 --> N7
+    N7 --> N8

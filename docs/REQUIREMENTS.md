@@ -1,88 +1,88 @@
-# School Management System — Requirements
+# Lighthouse Schools — Requirements
 
-**Product:** School Management System (SMS)
-**Target:** A single school in Lagos, Nigeria
-**Scale:** ~500 students · ~30 teachers · ~5 admins · ~500 parent/guardian accounts
-**Audience:** Admin, Teacher, Student, Parent
-**Constraint:** This is a small, single-tenant system. It must be cheap to run and easy to use on low-end Android phones with limited data. No microservices, no horizontal scale-out.
+**Product:** School Management System (single school, Lagos, Nigeria)
+**Source of truth:** `design/stitch-reference/` — 18 reference screens + `full_ux_journey_prototype_spec.md` + `lighthouse_schools_design_system.md`.
+**Scale:** ~500 students (504 in reference data) · ~30 teachers · ~5 admins · ~500 parents.
+**Roles:** Admin, Teacher, Parent, Student (plus Shared views).
 
 ---
 
 ## 1. Functional Requirements (FR)
 
-> Each requirement is numbered and ordered by dependency. A requirement is complete only when every sub-item under it is satisfied.
-
 ### FR-1 — Authentication & Role-Based Access Control
-- FR-1.1 Users sign in with **email + password** and receive a short-lived JWT access token plus a rotating refresh token (simplejwt).
-- FR-1.2 The system supports exactly **four roles**: `admin`, `teacher`, `student`, `parent`.
-- FR-1.3 Every API endpoint must verify the caller's role **on the server**; the UI hides nothing that the API does not also block.
-- FR-1.4 A user may hold only one role. A student is linked to one or more parent accounts; a parent may link to one or more students.
-- FR-1.5 Password reset by email; refresh-token rotation; logout revokes the refresh token (blacklist).
-- FR-1.6 On sign-in the system returns the user's role, linked student(s) (for parents) and profile summary so the SPA can route to the correct dashboard.
+- FR-1.1 Users sign in with **email + password** and receive a JWT access token + rotating refresh token.
+- FR-1.2 Four roles: `admin`, `teacher`, `parent`, `student`. Sign-in performs **role-based redirect**: Admin → Admin Dashboard, Teacher → Teacher Dashboard, Parent → Parent Dashboard, Student → Student Dashboard.
+- FR-1.3 Forgot/reset password is a multi-step flow: Request email → enter **6-digit OTP** + new password → success → "Return to Sign In".
+- FR-1.4 Password input has a **toggle visibility** (eye) control; inline validation on blur with `focus-visible` ring.
+- FR-1.5 A parent may link multiple children (child switcher); a teacher sees only their own salary (see FR-3.3).
 
-### FR-2 — Student Management
-- FR-2.1 Admins create, update, deactivate, and reactivate student records (name, admission number, date of birth, gender, guardian, current class).
-- FR-2.2 Admission numbers are system-generated, unique, and immutable after assignment.
-- FR-2.3 A student belongs to exactly **one class at a time**; past placements are retained as enrollment history.
-- FR-2.4 A student's guardian (parent account) is linked at creation and can be changed by an admin.
-- FR-2.5 Admins search/filter students by name, admission number, or class; list results are paginated.
+### FR-2 — Student Management (Admin)
+- FR-2.1 Search by name or admission number + **filter by class** (live, `120ms`).
+- FR-2.2 Enroll Student is a **3-step flow**: Step 1 Bio & Class (surname, first/middle name, class, gender) → Step 2 Guardian & Medical (guardian name, phone, medical notes) → Step 3 Fee Plan & confirmation.
+- FR-2.3 Admission number is system-generated and unique (e.g. `LHS/2025/0218`).
+- FR-2.4 Student Profile shows **4 tabs**: Overview, Attendance, Results, Fees — with attendance %, average/position, and fee balance.
+- FR-2.5 Deactivate Student is a destructive action with confirmation; keeps historical grades/receipts archived.
+- FR-2.6 Directory count (e.g. "504") is displayed and updates after enrollment.
 
-### FR-3 — Teacher Management
-- FR-3.1 Admins create, update, and deactivate teacher records (name, staff number, subjects taught, class assignment).
-- FR-3.2 Staff numbers are unique. Salary is stored on the teacher record but is **admin-only** (see NFR-2).
-- FR-3.3 A teacher is assigned to subjects and classes (subject-teacher-class mapping) for a given academic year.
+### FR-3 — Teacher & Class Management (Admin)
+- FR-3.1 Teachers view + "Classes & Subjects" assignment matrix; "Add Teacher" with Full Name, School Email, Primary Subject, and a **private Monthly Gross Salary (₦)** field.
+- FR-3.2 Class view shows class teacher, student count, and subject–teacher mapping (e.g. "Mathematics (N. Okafor) • English (F. Adewale)").
+- FR-3.3 **Salary privacy**: salary is stored as a private field; only Admin and the teacher themself can view it (teacher's own is masked with a reveal toggle `₦••••••`). Never shown to other teachers, students, or parents.
 
-### FR-4 — Class Management
-- FR-4.1 Admins create classes (e.g. `JSS 1A`, `JSS 1B`, `SS 2A`) with a level and a class teacher (form master).
-- FR-4.2 Admins assign subjects to a class and designate the subject teacher for each.
-- FR-4.3 Admins promote/move students between classes at the end of a term/academic year.
+### FR-4 — Daily Attendance (Teacher)
+- FR-4.1 Teacher selects **Class + Date**, loads the roster.
+- FR-4.2 Four one-tap status chips per student, ≥44px: **Present | Absent | Late | Excused** (Emerald/Red/Amber/Slate feedback, `120ms`).
+- FR-4.3 Live summary counts (Present/Absent/Late) + **"Mark all Present"** quick action.
+- FR-4.4 Submit Attendance (single primary action) → confirmation toast, synced to school register.
+- FR-4.5 One attendance record per student per date (UNIQUE student+date).
 
-### FR-5 — Daily Attendance
-- FR-5.1 A teacher marks **daily attendance** for their class: `present`, `absent`, `late`, `excused` (one record per student per day).
-- FR-5.2 Attendance is captured per class on a date; the system prevents duplicate entries for the same student on the same date.
-- FR-5.3 Teachers can edit a record made on the same day; later edits require admin approval (audit).
-- FR-5.4 Admins view attendance summaries and absentee reports per class/term.
-- FR-5.5 Parents view their child's attendance record (read-only).
+### FR-5 — Results & Grades (Teacher + Admin)
+- FR-5.1 Teacher selects Class / Subject / Term, loads the score grid.
+- FR-5.2 Score entry uses **CA1 (max 20) + CA2 (max 20) + Exam (max 60)** → auto-computed **Total (100)**, **Grade (A–F)**, and **Position** live.
+- FR-5.3 Grade thresholds (from reference): ≥80 A, ≥70 B, ≥60 C, ≥50 D, <50 F.
+- FR-5.4 Grade **state** lifecycle: `draft` → `submitted` (Submit for Approval) → `published` (admin approves) → `locked` (Publish & Lock).
+- FR-5.5 Only the assigned subject teacher or admin can enter/edit scores; students and parents are read-only.
 
-### FR-6 — Results & Grades
-- FR-6.1 A teacher enters scores for students in their subject: continuous assessment (CA) and exam, per term.
-- FR-6.2 The system computes the total, percentage, grade letter, and class position from entered scores.
-- FR-6.3 Only the **assigned subject teacher** or an **admin** can create/edit scores; students and parents are read-only (see NFR-3).
-- FR-6.4 Results can be drafted, then **published** by an admin; published results are locked from further edits unless reopened by an admin.
-- FR-6.5 Students view their own results; parents view their child's results.
+### FR-6 — Publish & Lock Workflow (Admin)
+- FR-6.1 Results Review lists each class with submission status (e.g. "8/9 subjects submitted • Awaiting Chemistry", "Pending Review", "Published").
+- FR-6.2 **Publish & Lock Term** (primary action) locks scores for all parents; unlock re-opens teacher edits.
+- FR-6.3 After lock, **Generate PDF Report Cards** becomes available per class (e.g. "Generate 38 PDFs").
 
-### FR-7 — Report Card Generation (PDF)
-- FR-7.1 The system generates a **report card PDF** per student per term (asynchronous job).
-- FR-7.2 The PDF is stored in object storage (key/URL only — never in the database); download uses a short-lived signed URL.
-- FR-7.3 Students and parents download only their own report cards; admins download any.
+### FR-7 — Report Cards (PDF)
+- FR-7.1 Report card PDF generated per student per term; downloadable by parent and student ("Download PDF Report Card").
+- FR-7.2 PDF stored in object storage (key/URL), never in the DB; downloaded via short-lived signed URL.
 
-### FR-8 — Fee & Payment Management (Paystack)
-- FR-8.1 Admins define fee items (tuition, uniform, PTA levy, etc.) per class and term with amounts and optional due dates.
-- FR-8.2 The system generates an **invoice** per student per term, itemizing fee items.
-- FR-8.3 Parents pay online via **Paystack**; the system initializes the transaction and returns a payment link.
-- FR-8.4 A payment is marked **paid only after the Paystack webhook is verified** (signature + server-side status check). Never from the client callback alone (see NFR-4).
-- FR-8.5 On verified payment the system updates the invoice (paid/partial), records the payment, and generates a **receipt (PDF)**.
-- FR-8.6 Admins view payment reports and outstanding balances; parents view their own invoices, payments, and receipts.
+### FR-8 — Fees, Invoices & Payments (Admin + Parent, Paystack)
+- FR-8.1 Admin tabs: **Payments & Receipts** and **Fee Items & Invoices**.
+- FR-8.2 **Generate Term Invoices** batch-creates invoices for a class/term (e.g. "504 Term 1 students").
+- FR-8.3 Fee schedule per level: Primary 1–6 ₦110,000 · JSS 1–3 ₦125,000 · SS 1–3 ₦145,000.
+- FR-8.4 Parent views an invoice with itemized breakdown (Tuition, Science Lab & ICT Levy, Exam & Stationery) + total due + due date.
+- FR-8.5 Parent pays via **Paystack** (Card / Bank Transfer / USSD). Payment is marked **paid only after Paystack webhook verification** (see NFR-4).
+- FR-8.6 Payment **receipt (PDF)** with reference (e.g. `PSK-LHS-994821`), amount, channel, date; downloadable.
+- FR-8.7 Payment history list with status chips: Paid / Partial / Overdue.
 
-### FR-9 — Timetable Management
-- FR-9.1 Admins create the timetable: periods with day, start/end time, class, subject, and teacher, for a term.
-- FR-9.2 The system detects conflicts (same class double-booked, or same teacher double-booked at the same time) and rejects them.
-- FR-9.3 Teachers view their personal timetable; students view their class timetable (read-only).
+### FR-9 — Timetable Management (Admin + Teacher/Student read)
+- FR-9.1 **Timetable Builder** shows the weekly period grid per class (day, time, subject, teacher).
+- FR-9.2 **Conflict detection**: amber warning banner when a teacher is double-booked (e.g. "Mrs. Ngozi Okafor is assigned to both JSS 2A and JSS 2B on Monday Period 2"), with Resolve action.
+- FR-9.3 Teachers view their own weekly timetable (read-only); students view their class timetable (read-only).
 
-### FR-10 — Announcements to Parents
-- FR-10.1 Admins and teachers publish announcements (title + body) targeted to the **whole school**, a **specific class**, or **all parents**.
-- FR-10.2 Parents see announcements in-app; delivery to email/SMS is dispatched asynchronously via Celery.
-- FR-10.3 Announcements support publish dates and optional expiry; admins can edit or retract.
+### FR-10 — Announcements (Admin + Teacher, Parent view)
+- FR-10.1 Admin **Compose Announcement** with Target Audience selector (Whole School / All Parents / Specific Class) that updates a recipient-count chip.
+- FR-10.2 **Publish Announcement** prepends to Sent History and queues SMS/Push delivery; history shows audience badge + delivery count ("492 delivered").
+- FR-10.3 Teachers can "Message [class] Parents" (e.g. "Send to 38 Parents") for their own class.
 
 ### FR-11 — Role-Specific Dashboards
-- FR-11.1 **Admin**: school stats (enrollment, attendance rate, fees collected vs outstanding, recent payments).
-- FR-11.2 **Teacher**: today's timetable, my classes, quick attendance entry, pending result entry.
-- FR-11.3 **Student**: timetable, latest results, recent announcements, attendance rate.
-- FR-11.4 **Parent**: child's attendance, results, report cards, invoices/payments, announcements.
+- FR-11.1 **Admin**: KPI tiles (Active Students 504, Today's Attendance 94.8%, Fees Collected ₦52.4M, Outstanding ₦9.6M), fee-collection bar chart, recent activity, recent payments table.
+- FR-11.2 **Teacher**: greeting + role, quick actions (Mark Attendance / Enter Scores), Today's Classes, private own salary card.
+- FR-11.3 **Parent**: child overview, Next Payment Due CTA ("Pay ₦125,000 via Paystack"), Latest Results + Attendance summary cards, announcements preview.
+- FR-11.4 **Student**: attendance rate, term average, Today's Timetable, "View My Report Card" action.
 
-### FR-12 — Notifications & Audit
-- FR-12.1 In-app notifications for payments, announcements, and published results, per user.
-- FR-12.2 An audit trail records admin writes (who changed what, when) for sensitive operations (grades, fees, student records).
+### FR-12 — Notifications & Shared States
+- FR-12.1 Global Notifications with unread badge ("2 unread"), per-item unread dots, "Mark all read".
+- FR-12.2 Full-page **404** and **Access Denied** (unauthorized role) screens with "Return to Portal" / "Go to My Dashboard".
+
+### FR-13 — UI States (all data views)
+- FR-13.1 Loading = shimmer **skeleton** loaders mirroring layout; empty state with a single next action; error banner with Retry; offline "Reconnecting…" indicator with cached data; success toast.
 
 ---
 
@@ -90,54 +90,60 @@
 
 | ID | Category | Requirement |
 | --- | --- | --- |
-| NFR-1 | Performance | The dashboard (and primary list screens) render server data in **under 2 seconds** at the 95th percentile on a 4G connection. |
-| NFR-2 | Privacy | **Teachers cannot view other teachers' salaries.** Salary is exposed only through admin-scoped endpoints; the teacher's own salary may be shown to that teacher only. |
-| NFR-3 | Integrity | **Students (and parents) cannot modify grades.** Grade write endpoints require the assigned subject teacher or admin; read endpoints are immutable for student/parent roles. |
-| NFR-4 | Payment correctness | **A failed fee payment must never be marked paid.** Payment state changes only on a signature-verified Paystack webhook with a successful server-side status; idempotent handling prevents double-credit. |
-| NFR-5 | Low-end compatibility | The app must run on **cheap Android phones** (≤2 GB RAM, small screens) with **low data usage**: lightweight bundle (<200 KB initial critical JS), lazy-loaded routes, compressed images, minimal re-renders, and tolerant of intermittent connectivity. |
-| NFR-6 | Security | HTTPS only; JWT with rotation and short expiry; role checks enforced server-side on every endpoint; secrets kept out of code, images, and logs. |
-| NFR-7 | Consistency | Multi-step writes (invoice + payment, promotion) run in database transactions; webhooks are idempotent. |
-| NFR-8 | Availability | 99.5% uptime during school term; `/health` proves DB connectivity and returns 503 when the DB is down. |
-| NFR-9 | Maintainability | Modular monolith (one Django app per bounded context); single documented API contract; typed frontend. |
-| NFR-10 | Accessibility | WCAG 2.1 AA: keyboard navigable, labelled inputs, colour contrast ≥ 4.5:1, never rely on colour alone. |
-| NFR-11 | Backup & retention | Nightly automated backups; attendance/grade/payment history retained for at least 3 academic years. |
+| NFR-1 | Performance | Dashboard (and primary lists) render server data in **under 2 seconds** (p95) on a 4G connection. |
+| NFR-2 | Privacy | **Teachers cannot view other teachers' salaries.** Salary is a private field, admin/self-only, masked by default. |
+| NFR-3 | Integrity | **Students (and parents) cannot modify grades.** Grade writes require the assigned subject teacher or admin; publish & lock finalizes results. |
+| NFR-4 | Payment correctness | **A failed fee payment must never be marked paid.** Payment state changes only on a signature-verified Paystack webhook; `reference` is UNIQUE (idempotent). |
+| NFR-5 | Low-end compatibility | Works on cheap Android phones (≤2 GB RAM, 360–390px viewport) with low data usage; ≥44px touch targets; data tables collapse to stacked cards. |
+| NFR-6 | Security | HTTPS; JWT rotation; role check on every endpoint; secrets out of code; private PDFs via signed URLs. |
+| NFR-7 | Consistency | Multi-step writes (enrollment, invoice+payment, promotion) in DB transactions; idempotent webhook. |
+| NFR-8 | Availability | 99.5% during term; `/health` proves DB (503 when down). |
+| NFR-9 | Maintainability | Modular monolith; one API contract (`/api/v1/`); typed frontend. |
+| NFR-10 | Accessibility | WCAG 2.1 AA: contrast ≥4.5:1, keyboard focus, labelled inputs, never color-only. |
+| NFR-11 | Backup | Nightly backups; retain attendance/grades/payments ≥3 academic years. |
+
+### Animation / motion tokens (from design system)
+- **State change** `120ms ease-out` — button hover/press (`active:scale-[0.99]`), focus ring, chip toggle, tab selection.
+- **Surface enter** `200ms cubic-bezier(0.2, 0, 0, 1)` — bottom sheets, modals/dialogs, toasts, multi-step transitions.
+- **Surface exit** `150ms cubic-bezier(0.3, 0, 1, 1)` — dismissing modals/toasts/alert banners.
+- Respect `prefers-reduced-motion: reduce`; no layout-thrashing animations.
 
 ---
 
-## 3. User Stories
+## 3. Screen Inventory (from Stitch reference)
+
+**Auth & Shared (5):** Login · Forgot/Reset Password · Notifications · 404 Error · Access Denied.
+**Admin (6):** Admin Dashboard · Students (Directory + 3-step Enroll + Profile) · Teachers & Classes · Fees & Paystack · Results & Timetable · Announcements.
+**Teacher (4):** Teacher Dashboard (+ own salary) · Attendance Entry · Grades Entry · Schedule & Class Announcements.
+**Parent (3):** Parent Dashboard · School Fees (Paystack + receipt) · Academics (Results/Report Card/Attendance).
+**Student (2):** Student Dashboard · My Academics (Timetable/Results/Profile).
+
+> The reference contains **18 screen files**; the shared file `shared_notifications_404_access_denied` bundles 3 distinct screens (Notifications, 404, Access Denied). All are enumerated above so none are skipped.
+
+---
+
+## 4. User Stories
 
 ### Admin
-- As an admin, I want to create student and teacher records so the school roster is accurate and searchable.
-- As an admin, I want to assign students and teachers to classes and subjects so each class has a complete, correct roll.
-- As an admin, I want to define fee items and generate invoices per term so billing is consistent and auditable.
-- As an admin, I want a dashboard of enrollment, attendance, and fee collection so I can monitor the school at a glance.
-- As an admin, I want to publish and lock results so grade integrity is protected.
-- As an admin, I want to download any student's report card so records can be shared on request.
+- As an admin, I want to enroll a student in a 3-step flow so records are complete and consistent.
+- As an admin, I want to search and filter students by class so I can find anyone quickly.
+- As an admin, I want to add teachers with a private salary field so payroll stays confidential.
+- As an admin, I want to generate term invoices in bulk so billing is consistent.
+- As an admin, I want to publish & lock results and generate PDF report cards so grades are final and shareable.
+- As an admin, I want the timetable builder to flag double-booked teachers so schedules never clash.
+- As an admin, I want to publish announcements to a chosen audience so parents are informed.
 
 ### Teacher
-- As a teacher, I want to mark daily attendance for my class quickly (even offline-tolerant) so it is recorded without friction.
-- As a teacher, I want to enter CA and exam scores only for my assigned subjects so my grading stays within my remit.
-- As a teacher, I want to see my timetable and class lists so I know where and whom I am teaching.
-- As a teacher, I want to publish announcements to my class's parents so they stay informed.
-- As a teacher, I want to view my own salary/payroll without seeing any other teacher's salary so my privacy is respected.
-
-### Student
-- As a student, I want to view my timetable and results so I know my schedule and performance.
-- As a student, I want to download my report card so I can share it with my guardian.
-- As a student, I want to see my attendance record so I can track my own attendance.
-- As a student, I want to read announcements so I am aware of school events.
+- As a teacher, I want one-tap attendance chips (Present/Absent/Late/Excused) so marking is fast on a phone.
+- As a teacher, I want to enter CA1/CA2/Exam with live total/grade/position so scoring is transparent.
+- As a teacher, I want to save a draft and submit scores for approval so I can review before publishing.
+- As a teacher, I want to see my own salary (masked, with a reveal toggle) and never another teacher's salary.
 
 ### Parent
-- As a parent, I want to see my child's attendance, results, and report card so I can monitor their progress.
-- As a parent, I want to pay school fees online via Paystack and receive a receipt so payment is convenient and provable.
-- As a parent, I want to see outstanding invoices and payment history so I know what is owed and what is settled.
-- As a parent, I want to receive announcements (in-app, email, or SMS) so I never miss important school news.
+- As a parent, I want to pay school fees via Paystack and download a receipt so payment is provable.
+- As a parent, I want to see my child's results, report card, and attendance so I can monitor progress.
+- As a parent, I want to switch between my children and read school announcements.
 
----
-
-## 4. Out of Scope (for this scale)
-
-- Multi-school / multi-tenancy (only one school in Lagos).
-- Public-facing marketing site or online admissions.
-- Real-time chat or video.
-- Native mobile apps (the SPA is responsive and mobile-first).
+### Student
+- As a student, I want to see my timetable, results, and attendance (read-only).
+- As a student, I want to download my own report card.

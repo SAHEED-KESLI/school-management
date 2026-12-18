@@ -1,22 +1,17 @@
-# School Management System — Data Model
+# Lighthouse Schools — Data Model
 
-Django 6 / PostgreSQL 16. One app per bounded context. Conventions used below:
+Django 6 / PostgreSQL 16. One app per bounded context. Conventions:
 
-- `unique=True` → single-column `UNIQUE` constraint.
-- `Meta.constraints` → composite `UNIQUE` constraints.
-- `Meta.indexes` → non-unique indexes chosen for the read paths in `API_CONTRACT.md`.
-- **Files are never stored in the DB** — report cards and receipts store an object-storage `key` and are downloaded via signed URLs.
-- Money uses `DecimalField(max_digits=10, decimal_places=2)`; amounts are never floats.
+- `unique=True` → single-column `UNIQUE`; `Meta.constraints` → composite `UNIQUE`.
+- `Meta.indexes` → non-unique indexes for the read paths in `API_CONTRACT.md`.
+- Files are never stored in the DB — report-card/receipt PDFs store an object-storage `key` and are fetched via signed URLs.
+- Money uses `DecimalField(max_digits=10, decimal_places=2)`.
 
 ---
 
-## 1. users — `User` (custom auth)
+## 1. users — `User` (custom auth) + `Parent`
 
 ```python
-from django.contrib.auth.models import AbstractUser
-from django.db import models
-
-
 class Role(models.TextChoices):
     ADMIN = "admin", "Admin"
     TEACHER = "teacher", "Teacher"
@@ -25,7 +20,7 @@ class Role(models.TextChoices):
 
 
 class User(AbstractUser):
-    email = models.EmailField(unique=True)          # login identifier
+    email = models.EmailField(unique=True)            # login identifier
     role = models.CharField(max_length=10, choices=Role.choices)
     phone = models.CharField(max_length=20, blank=True, default="")
     email_verified = models.BooleanField(default=False)
@@ -36,21 +31,27 @@ class User(AbstractUser):
     class Meta:
         indexes = [models.Index(fields=["role"])]
 
-    def __str__(self):
-        return f"{self.get_full_name()} ({self.role})"
+
+class Parent(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="parent_profile")
+    children = models.ManyToManyField("students.Student", related_name="guardians", blank=True)
+    address = models.CharField(max_length=255, blank=True, default="")
+
+    class Meta:
+        indexes = [models.Index(fields=["user"])]
 ```
 
-- `email` is the unique login. `role` is a single value — a user holds exactly one role (FR-1.4).
-- `role` index supports role-scoped admin lists.
+- `email` is the unique login; `role` is single-valued (one role per user).
+- `Parent.children` is the parent ↔ student link (many-to-many through the default table). Child scoping for parent endpoints derives from this relationship.
 
 ---
 
-## 2. students — `Student`, `GuardianLink`
+## 2. students — `Student`
 
 ```python
 class Student(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="student")
-    admission_number = models.CharField(max_length=20, unique=True)  # immutable
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="student_profile")
+    admission_number = models.CharField(max_length=20, unique=True)  # immutable, e.g. LHS/2025/0218
     first_name = models.CharField(max_length=60)
     last_name = models.CharField(max_length=60)
     date_of_birth = models.DateField()
@@ -59,6 +60,7 @@ class Student(models.Model):
         "classes.SchoolClass", on_delete=models.PROTECT, null=True, blank=True,
         related_name="students",
     )
+    medical_notes = models.CharField(max_length=255, blank=True, default="")
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -67,30 +69,20 @@ class Student(models.Model):
             models.Index(fields=["last_name", "first_name"]),
             models.Index(fields=["current_class"]),
         ]
-
-
-class GuardianLink(models.Model):
-    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="guardian_links")
-    parent = models.ForeignKey(User, on_delete=models.CASCADE, related_name="guardian_links")
-    relationship = models.CharField(max_length=40, blank=True, default="")
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=["student", "parent"], name="uniq_guardian_link"),
-        ]
 ```
 
-- `admission_number` is globally unique and immutable (FR-2.2).
-- `GuardianLink` is the many-to-many between students and parents; `UniqueConstraint(student, parent)` prevents duplicate links (FR-1.4). Parent scoping is derived from this table.
+- `admission_number` is globally unique and immutable (FR-2.3).
+- `medical_notes` captured in Enroll Step 2.
 
 ---
 
-## 3. teachers — `Teacher`
+## 3. teachers — `Teacher` (private salary)
 
 ```python
 class Teacher(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="teacher")
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="teacher_profile")
     staff_number = models.CharField(max_length=20, unique=True)
+    # PRIVATE: never exposed in serializers except to admin or the owner (NFR-2 / FR-3.3).
     salary = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     date_hired = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
@@ -99,7 +91,7 @@ class Teacher(models.Model):
         indexes = [models.Index(fields=["staff_number"])]
 ```
 
-- `salary` is admin-only at the serializer/permission layer (NFR-2); it lives here but is never returned by teacher/parent/student scoped serializers.
+- `salary` is a private field: **not** returned by any serializer for `teacher/student/parent`; only the admin-scoped serializer and the teacher's own profile (masked by default with reveal toggle) may read it.
 
 ---
 
@@ -107,8 +99,8 @@ class Teacher(models.Model):
 
 ```python
 class SchoolClass(models.Model):
-    name = models.CharField(max_length=60)          # e.g. "JSS 1A"
-    level = models.CharField(max_length=20)         # e.g. "JSS 1"
+    name = models.CharField(max_length=60)           # e.g. "JSS 2A"
+    level = models.CharField(max_length=20)          # e.g. "JSS 2"
     class_teacher = models.ForeignKey(
         Teacher, on_delete=models.SET_NULL, null=True, blank=True, related_name="form_classes"
     )
@@ -122,7 +114,7 @@ class SchoolClass(models.Model):
 
 
 class Subject(models.Model):
-    name = models.CharField(max_length=60, unique=True)
+    name = models.CharField(max_length=60, unique=True)   # Mathematics, English, Basic Science…
     code = models.CharField(max_length=10, unique=True)
 
 
@@ -154,13 +146,12 @@ class Enrollment(models.Model):
         indexes = [models.Index(fields=["school_class", "academic_year"])]
 ```
 
-- `uniq_class_name_year` keeps class names unique within an academic year.
-- `uniq_class_subject_year` enforces one teacher per subject per class per year (the grading authority).
-- `uniq_student_year` enforces **one class per student per year** (FR-2.3); promotion creates a new `Enrollment` row for the new year.
+- `uniq_class_subject_year` = one teacher per subject per class per year (the grading authority for FR-5.5).
+- `uniq_student_year` = one class per student per year (FR-2.3).
 
 ---
 
-## 5. attendance — `Attendance`
+## 5. attendance — `Attendance` (exactly 4 statuses)
 
 ```python
 class AttendanceStatus(models.TextChoices):
@@ -189,26 +180,35 @@ class Attendance(models.Model):
         ]
 ```
 
-- `uniq_attendance_student_date` enforces FR-5.2 (one record per student per day).
-- `(school_class, date)` powers the teacher's "mark my class" read; `(student, date)` powers parent/student history.
+- `status` is limited by `choices` to exactly **Present / Absent / Late / Excused** (FR-4.2).
+- `uniq_attendance_student_date` = one record per student per day (FR-4.5).
 
 ---
 
-## 6. grades — `Grade`, `ReportCard`
+## 6. grades — `Grade` (state lifecycle) + `ReportCard`
 
 ```python
+class GradeState(models.TextChoices):
+    DRAFT = "draft", "Draft"                # teacher still editing
+    SUBMITTED = "submitted", "Submitted"    # teacher submitted for approval
+    PUBLISHED = "published", "Published"    # admin approved / visible to parents
+    LOCKED = "locked", "Locked"             # term published & locked — no edits
+
+
 class Grade(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="grades")
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
     school_class = models.ForeignKey(SchoolClass, on_delete=models.CASCADE)
-    term = models.CharField(max_length=20)           # e.g. "First Term"
-    academic_year = models.CharField(max_length=10)
-    ca_score = models.DecimalField(max_digits=6, decimal_places=2, default=0)
-    exam_score = models.DecimalField(max_digits=6, decimal_places=2, default=0)
-    total = models.DecimalField(max_digits=6, decimal_places=2, editable=False)
-    grade_letter = models.CharField(max_length=3, editable=False)
+    term = models.CharField(max_length=20)            # "Term 1"
+    academic_year = models.CharField(max_length=10)   # "2026/2027"
+    # CA1 (20) + CA2 (20) + Exam (60) = Total (100) -> Grade (A-F) -> Position
+    ca1_score = models.DecimalField(max_digits=5, decimal_places=2, default=0)   # max 20
+    ca2_score = models.DecimalField(max_digits=5, decimal_places=2, default=0)   # max 20
+    exam_score = models.DecimalField(max_digits=5, decimal_places=2, default=0)  # max 60
+    total = models.DecimalField(max_digits=5, decimal_places=2, editable=False)  # computed
+    grade_letter = models.CharField(max_length=3, editable=False)                # computed
     position = models.PositiveIntegerField(null=True, blank=True)
-    is_published = models.BooleanField(default=False)
+    state = models.CharField(max_length=10, choices=GradeState.choices, default=GradeState.DRAFT)
     approved_by = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True)
     approved_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -216,7 +216,10 @@ class Grade(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["student", "subject", "term", "academic_year"], name="uniq_grade"),
+            models.UniqueConstraint(
+                fields=["student", "subject", "term", "academic_year"],
+                name="uniq_grade",
+            ),
         ]
         indexes = [
             models.Index(fields=["school_class", "term", "academic_year"]),
@@ -238,8 +241,10 @@ class ReportCard(models.Model):
         indexes = [models.Index(fields=["term", "academic_year"])]
 ```
 
-- `uniq_grade` ensures one result per student/subject/term; the service computes `total` and `grade_letter` on save.
-- `uniq_report_card` means regeneration **updates** the stored `pdf_key` (no duplicate files). `pdf_key` points at object storage — never a BLOB.
+- `state` transitions `draft → submitted → published → locked` (FR-5.4, FR-6.2). `published`/`locked` are read-only to teachers.
+- `total` and `grade_letter` computed by the service on save (CA1 + CA2 + Exam; thresholds A≥80, B≥70, C≥60, D≥50, else F).
+- `uniq_grade` = one result per student/subject/term.
+- `uniq_report_card` = regeneration **updates** `pdf_key` (no duplicate files).
 
 ---
 
@@ -247,21 +252,20 @@ class ReportCard(models.Model):
 
 ```python
 class FeeItem(models.Model):
-    name = models.CharField(max_length=100)          # e.g. "Tuition", "PTA Levy"
+    name = models.CharField(max_length=100)            # Tuition, Science Lab & ICT Levy, Exam & Stationery
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    school_class = models.ForeignKey(
-        SchoolClass, on_delete=models.CASCADE, null=True, blank=True,
-        related_name="fee_items",
-    )
+    school_class = models.ForeignKey(SchoolClass, on_delete=models.CASCADE, null=True, blank=True)
     term = models.CharField(max_length=20)
     academic_year = models.CharField(max_length=10)
     is_optional = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["name", "term", "academic_year", "school_class"], name="uniq_fee_item"),
+            models.UniqueConstraint(
+                fields=["name", "term", "academic_year", "school_class"],
+                name="uniq_fee_item",
+            ),
         ]
-        indexes = [models.Index(fields=["term", "academic_year"])]
 
 
 class Invoice(models.Model):
@@ -300,9 +304,9 @@ class Payment(models.Model):
         FAILED = "failed", "Failed"
 
     invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="payments")
-    reference = models.CharField(max_length=100, unique=True)   # Paystack transaction reference
+    reference = models.CharField(max_length=100, unique=True)   # Paystack reference, e.g. PSK-LHS-994821
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    channel = models.CharField(max_length=20, blank=True, default="")
+    channel = models.CharField(max_length=20, blank=True, default="")   # Card / Transfer / USSD
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     verified_at = models.DateTimeField(null=True, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
@@ -316,9 +320,9 @@ class Payment(models.Model):
         ]
 ```
 
-- `reference` is the Paystack reference and is `unique` — the **idempotency key** for the webhook (NFR-4): a replayed webhook cannot double-credit.
-- `Payment.status` transitions to `success` **only** in the webhook-verification service; `paid_at`/`verified_at` are set there. `receipt_key` stores the receipt PDF's object-storage key.
-- Invoice status is derived by the service from successful payments, never set by the client.
+- **`reference` is `unique=True`** — the Paystack transaction reference and the idempotency key for the webhook (NFR-4): a replayed webhook cannot double-credit.
+- `status` moves to `success` **only** in the signature-verified webhook service; `verified_at`/`paid_at` are set there. `receipt_key` stores the receipt PDF's object-storage key.
+- Invoice status is derived by the service from successful payments, never from the client.
 
 ---
 
@@ -330,7 +334,6 @@ class TimetableSlot(models.Model):
         ("mon", "Monday"), ("tue", "Tuesday"), ("wed", "Wednesday"),
         ("thu", "Thursday"), ("fri", "Friday"),
     ]
-
     school_class = models.ForeignKey(SchoolClass, on_delete=models.CASCADE, related_name="timetable")
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
     teacher = models.ForeignKey(Teacher, on_delete=models.CASCADE, related_name="timetable")
@@ -353,7 +356,7 @@ class TimetableSlot(models.Model):
         ]
 ```
 
-- `uniq_slot_class_time` prevents double-booking a class at the same time. Teacher double-booking (FR-9.2) is rejected in the service layer (a teacher cannot be in two classes at once) since it can't be expressed as a single `UNIQUE` constraint.
+- `uniq_slot_class_time` prevents double-booking a class at the same time. **Teacher double-booking** (FR-9.2) is rejected in the service layer (a teacher can't be in two classes at once) since it can't be expressed as a single `UNIQUE` constraint.
 
 ---
 
@@ -363,8 +366,8 @@ class TimetableSlot(models.Model):
 class Announcement(models.Model):
     class Audience(models.TextChoices):
         ALL = "all", "Whole school"
-        CLASS = "class", "Specific class"
         PARENTS = "parents", "All parents"
+        CLASS = "class", "Specific class"
 
     title = models.CharField(max_length=200)
     body = models.TextField()
@@ -373,6 +376,7 @@ class Announcement(models.Model):
     target_class = models.ForeignKey(SchoolClass, on_delete=models.CASCADE, null=True, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
+    delivered_count = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -396,7 +400,7 @@ class Notification(models.Model):
 
 | Data | Store | Reason |
 | --- | --- | --- |
-| Users, students, teachers, classes, attendance, grades, invoices, payments | PostgreSQL | Single source of truth; transactions + constraints. |
-| Dashboard aggregates, hot class lists, attendance cache | Redis | Bounded TTL cache to meet the 2s dashboard target (NFR-1). |
+| Users, students, parents, teachers, classes, subjects, attendance, grades, invoices, payments, timetable, announcements | PostgreSQL | Single source of truth; transactions + constraints. |
+| Dashboard aggregates, hot class lists, attendance cache | Redis | Bounded-TTL cache to meet the 2s dashboard target (NFR-1). |
 | Report-card & receipt PDFs | S3-compatible object storage | "Never store files in DB"; DB stores only the `key`. |
-| Emails/SMS delivery | Celery queue (Redis broker) | Non-blocking dispatch of announcements and receipts. |
+| Email/SMS dispatch | Celery queue (Redis broker) | Non-blocking delivery of announcements and receipts. |
