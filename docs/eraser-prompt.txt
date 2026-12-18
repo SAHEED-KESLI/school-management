@@ -1,0 +1,45 @@
+Draw a high-level system architecture diagram for a School Management System web app. Use a clean, professional cloud-architecture style with rounded boxes, straight orthogonal connectors, and labeled arrows.
+
+CONTEXT
+- A single school in Lagos, Nigeria: ~500 students, ~30 teachers, ~5 admins, ~500 parents.
+- Small, single-tenant system. Modular monolith, NOT microservices. No Kubernetes.
+
+COMPONENTS (draw each as a labeled box, grouped into 4 layers from left to right)
+Client layer:
+1. User — the four roles: Admin, Teacher, Student, Parent (on desktop browser or a cheap Android phone).
+2. React SPA — Vite + React Router 7 + TypeScript strict + Tailwind CSS v4 + shadcn/ui. Label it "Frontend SPA (React)".
+
+API layer:
+3. Reverse Proxy — Nginx / platform proxy serving the SPA and forwarding /api/v1 and /media to the API (same-origin).
+4. Django API — Python 3.13, Django 6, Django REST Framework, simplejwt JWT auth, role-based permissions. Label it "Backend API (Django 6 + DRF)".
+
+Data layer:
+5. Redis — cache for dashboard aggregates and hot lists + Celery message broker.
+6. PostgreSQL 16 — primary relational database (single source of truth).
+
+Async & External layer:
+7. Celery — worker + beat for background jobs (report-card PDF generation, email/SMS, invoice generation, reminders).
+8. External services — Paystack (payments + webhook), S3-compatible object storage (report-card and receipt PDFs), Email/SMS provider.
+
+NUMBERED FLOW (number the connectors 1 through 8 in order)
+1. User opens the app in a browser/phone.
+2. React SPA calls the API over HTTPS at /api/v1.
+3. Reverse proxy routes the request same-origin to the Django API.
+4. Django API authenticates the JWT and enforces role; reads/writes PostgreSQL (transactions) and Redis (cache).
+5. Django API enqueues long-running work to Celery via Redis broker.
+6. Celery worker processes jobs: renders PDFs, sends email/SMS, generates invoices.
+7. Celery worker writes PDFs to object storage and sends email/SMS; reads/writes PostgreSQL as needed.
+8. Paystack sends a signature-verified payment webhook back to the Django API (the only path that marks a payment "paid").
+
+CONNECTIONS TO DRAW
+- 1→2, 2→3, 3→4 (primary request path).
+- 4↔Redis (cache), 4↔PostgreSQL (SQL transactions).
+- 4→Celery (enqueue via Redis), Celery→PostgreSQL, Celery→Object storage, Celery→Email/SMS.
+- Paystack→4 (webhook), and 4→Paystack (initialize transaction).
+
+STYLE
+- Use a light background, subtle borders, and a restrained color palette (navy #0F2A43, emerald #0E7C5A, amber #F2A93B accents, gray fills).
+- Group layers in labeled containers ("Client", "API Layer", "Data Layer", "Async & External").
+- Draw data-flow arrows left to right; mark the async/webhook arrows with dashed lines and the synchronous request path with solid lines.
+- Annotate the Paystack webhook arrow with "signature-verified — marks payment paid".
+- Keep it on one canvas; no more than 8 numbered flow steps.

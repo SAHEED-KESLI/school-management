@@ -1,0 +1,126 @@
+Design a complete, production-ready, mobile-first web application UI/UX for a School Management System. Generate a full professional design — not a generic dashboard. Include every screen, component, state, and the step-by-step user journey for all four roles. Follow the specification below exactly.
+
+──────────────────────────────────────────
+1. APP PURPOSE & CONTEXT
+──────────────────────────────────────────
+- Product: "Lighthouse Schools" — a School Management System for ONE school in Lagos, Nigeria.
+- Users: 4 roles — Admin (5), Teacher (30), Student (500), Parent (~500). Logged-in web app (desktop + mobile browser), NOT a marketing site.
+- What it does: manages students, teachers, classes, daily attendance, results/grades, PDF report cards, school fees paid via Paystack, timetables, and announcements to parents.
+- Tone: trustworthy, calm, and efficient — the app must feel safe for money (fees) and private (grades, salaries) while being easy to use on a cheap Android phone with slow data.
+
+──────────────────────────────────────────
+2. BRAND STYLE
+──────────────────────────────────────────
+- Visual mood: modern, professional, clean, with generous whitespace and a restrained color palette. Subtle shadows, hairline borders, and clearly separated surfaces (no heavy gradients, no glassmorphism).
+- Primary colors:
+  - Navy #0F2A43 — primary brand, sidebar/header surfaces, primary text.
+  - Emerald #0E7C5A — primary action color, success states, "paid" indicators.
+  - Amber #F2A93B — warning/attention, "pending"/"overdue" indicators, secondary highlights.
+  - Off-white #F7F9FB — app background.
+  - Slate #1E293B — body text; Slate #64748B — secondary/muted text.
+  - Red #DC2626 — destructive actions and error states.
+- Status color coding (used consistently everywhere):
+  - Success/Paid/Present = emerald; Pending/Partial/Late = amber; Failed/Absent/Overdue = red; Excused/Neutral = slate.
+- Typography: use "Inter" for body/UI text and "Sora" (or "Manrope") for headings and numerals. Clear type hierarchy: page title (bold, large), section heading (semibold, medium), label (small, medium), body (regular, 14–15px).
+- Shape & elevation: `rounded-xl` cards and panels, `rounded-md` inputs and buttons, `rounded-full` badges, tags, and avatars. Whisper-soft shadows on cards; flat, hairline-bordered inputs and tables. No decorative drop shadows on text.
+- Spacing: consistent 4px scale; generous padding inside cards (16–20px); clear vertical rhythm between sections.
+
+──────────────────────────────────────────
+3. LAYOUT RULES
+──────────────────────────────────────────
+- Desktop (≥1024px): a fixed left sidebar navigation (navy, collapsible, with icon + label pairs) and a sticky top bar (page title, global search, user avatar + role chip, notifications bell). Content area is a max-width (1200px) centered grid.
+- Tablet/mobile (<1024px): the sidebar collapses into a hamburger menu; on phones use a bottom navigation bar with 4–5 primary destinations (Home, Timetable, Results, Fees, Profile) plus a top app bar with the page title and avatar.
+- All data lists are responsive card grids on mobile and data tables (with sortable columns) on desktop. Never force horizontal scroll on mobile — collapse table rows into stacked cards.
+- Every screen has a clear page title, a single primary action (one primary button per view), and secondary actions as ghost or outlined buttons.
+
+──────────────────────────────────────────
+4. DESIGN SYSTEM COMPONENTS (use these exact primitives)
+──────────────────────────────────────────
+- Navigation: sticky sidebar, sticky top bar, bottom navigation bar (mobile), breadcrumbs, tabs, back button.
+- Containers: card, card grid, modal dialog (backdrop + smooth entry), accordion, collapsible section, empty-state panel.
+- Forms: labeled input field (label ABOVE the field), dropdown/select menu, date picker, time picker, search bar with search input, checkbox, radio button, toggle switch, form actions, inline validation messages.
+- Feedback: toast notification (success/error/info), alert banner, loading spinner, skeleton loader (shimmer), progress bar, step indicator, badge/status chip.
+- Buttons: primary button (emerald), secondary button (outlined), ghost button, icon button, floating action button (mobile), text link. Primary buttons are always clear and self-explanatory.
+- Data: table (desktop) / stacked cards (mobile), pagination controls, status badge, KPI stat tile, chart (simple bar/line for dashboards).
+
+──────────────────────────────────────────
+5. GLOBAL UI STATES (show these on EVERY data screen)
+──────────────────────────────────────────
+- Loading: skeleton loaders that mirror the final layout (never a blank screen); inline spinner for buttons in flight.
+- Empty: friendly empty state with an illustration/icon, a one-line explanation, and a clear next action (e.g. "No invoices yet").
+- Error: alert banner with a clear message and a retry action; never expose technical details.
+- Success: toast notification + updated inline content; for payments show a dedicated success screen with a receipt button.
+- Offline / slow network: subtle "reconnecting…" indicator and cached content instead of a hard error.
+
+──────────────────────────────────────────
+6. USER FLOW JOURNEYS (step-by-step for each role)
+──────────────────────────────────────────
+ADMIN (full control):
+1. Login → role-based redirect to Admin Dashboard.
+2. Dashboard: KPI stat tiles (enrollment, attendance rate, fees collected vs outstanding, recent payments) + a bar chart + recent activity list.
+3. Students: searchable/filterable student list → create student (multi-step form) → view student profile (tabs: Overview, Attendance, Results, Fees) → edit/deactivate.
+4. Teachers: teacher list → create teacher (with private salary field) → assign subjects and classes.
+5. Classes: class list → create class → assign class teacher → assign subject + subject teacher.
+6. Fees: define fee items per class/term → generate invoices → review collection report and outstanding balances.
+7. Results: review/publish results per class/term → lock → generate report cards (PDF).
+8. Timetable: build timetable with conflict warnings → save.
+9. Announcements: compose → choose audience (whole school / class / parents) → publish.
+10. Payments: view payment list with status chips → view a payment → download receipt.
+
+TEACHER (my classes, my subjects):
+1. Login → Teacher Dashboard.
+2. Dashboard: today's timetable, "my classes" list, quick actions (mark attendance, enter scores).
+3. Attendance: pick class + date → mark each student (Present/Absent/Late/Excused) with one-tap chips → submit → success toast.
+4. Grades: pick class + subject + term → enter CA and exam scores in a grid → auto-computed totals/positions → save draft → submit for approval.
+5. Timetable: view own weekly timetable (read-only).
+6. Announcements: compose an announcement for own class parents.
+7. Profile: view own details and own salary (never other teachers').
+
+PARENT (my child's progress + payments):
+1. Login → Parent Dashboard.
+2. Dashboard: child overview (attendance rate, latest results, next payment due) + announcements preview.
+3. Fees: outstanding invoices list → select invoice → pay via Paystack (redirect) → return to app → "Payment successful" screen with receipt download.
+4. Receipts: payment history list with status chips → download receipt (PDF).
+5. Results: view child's results per term + download report card.
+6. Attendance: view child's attendance calendar/history.
+7. Announcements: read announcements from the school.
+
+STUDENT (read-only personal view):
+1. Login → Student Dashboard.
+2. Dashboard: timetable preview, latest results, attendance rate, recent announcements.
+3. Timetable: view class timetable (read-only).
+4. Results: view own results per term + download own report card.
+5. Attendance: view own attendance history.
+6. Announcements: read school announcements.
+7. Profile: view own details (read-only).
+
+──────────────────────────────────────────
+7. COMPLETE SCREEN INVENTORY
+──────────────────────────────────────────
+Generate all of these screens:
+- Login screen (email + password, "forgot password", role-aware redirect, loading + error states).
+- Forgot / Reset password screens.
+- Admin: Dashboard, Students list, Student create (multi-step), Student profile, Teachers list, Teacher create, Classes list, Class detail (subjects), Fee items, Invoice generation, Payments list, Payment detail + receipt, Results review/publish, Report-card generation, Timetable builder, Announcements compose, Announcements list, Notifications, Profile/Settings.
+- Teacher: Dashboard, My classes, Attendance entry (class/date), Grades entry grid, My timetable, Announcements compose, My profile (own salary), Notifications.
+- Parent: Dashboard, My invoices, Pay (Paystack checkout state), Payment success + receipt, Payment history, Child results, Child report card download, Child attendance, Announcements, Profile.
+- Student: Dashboard, My timetable, My results, My report card, My attendance, Announcements, Profile.
+- Shared: global Notifications, full-page 404/error, "access denied" (unauthorized role) screen.
+
+For each screen specify: the header/nav, primary action, data shown, empty/loading/error/success states, and how it collapses on mobile.
+
+──────────────────────────────────────────
+8. MOBILE-FIRST RULES
+──────────────────────────────────────────
+- Design for a 360px-wide, low-resolution Android screen first; expand to desktop.
+- Touch targets ≥ 44px; single-column stacked layouts; bottom navigation on phones.
+- Bottom sheets for quick actions on mobile instead of modals where possible.
+- Large tap-friendly inputs with the label above the field; date/time via native pickers.
+- Minimize imagery and decorative assets; prefer icons, cards, and typography to keep data usage low.
+- Attendance marking must be a fast, thumb-reachable, one-tap interaction with big status chips.
+
+──────────────────────────────────────────
+9. ACCESSIBILITY & QUALITY
+──────────────────────────────────────────
+- WCAG 2.1 AA: color contrast ≥ 4.5:1, visible keyboard focus, labels on every input, never rely on color alone (pair color with text or icons).
+- Consistent spacing, alignment, and a clear visual hierarchy on every screen.
+- Produce a cohesive, real-feeling school product (realistic Lagos school data: Nigerian names, subjects like Mathematics, English, Basic Science, Naira ₦ currency) — not lorem-ipsum placeholders.
