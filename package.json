@@ -1,0 +1,12 @@
+{
+  "name": "lighthouse-schools",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "typecheck": "pnpm --filter web typecheck",
+    "preview": "pnpm --filter web preview"
+  }
+}
