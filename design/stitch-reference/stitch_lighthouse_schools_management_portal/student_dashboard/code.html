@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — Lighthouse Schools</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A43',
+        'on-navy': '#FFFFFF',
+        'emerald': '#0E7C5A',
+        'on-emerald': '#FFFFFF',
+        'amber': '#F2A93B',
+        'on-amber': '#2A1800',
+        'off-white': '#F7F9FB',
+        'slate-body': '#1E293B',
+        'slate-muted': '#64748B',
+        'primary': '#0E7C5A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9F5EC',
+        'on-primary-container': '#002115',
+        'secondary': '#0F2A43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D0E4FF',
+        'on-secondary-container': '#001D35',
+        'warning': '#F2A93B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#452B00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-dim': '#F7F9FB',
+        'surface-container': '#EEF1F8',
+        'on-surface-variant': '#64748B',
+        'outline': '#C3C6CE',
+        'outline-variant': '#E0E2EA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        '2xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-24 lg:pb-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-lg min-h-[60px] flex items-center justify-between gap-sm">
+      <div>
+        <h1 class="font-headline text-title-lg text-secondary">Hi, Chinedu</h1>
+        <p class="font-label text-label-md text-on-surface-variant">JSS 2A • Student Portal (Read-Only)</p>
+      </div>
+      <nav aria-label="Student desktop navigation" class="hidden lg:flex items-center gap-xs">
+        <a href="StudentDashboard.html" class="min-h-[44px] px-md rounded-md bg-secondary text-on-secondary font-label text-label-md inline-flex items-center">Home</a>
+        <a href="../student-academics/StudentAcademics.html" class="min-h-[44px] px-md rounded-md text-secondary hover:bg-surface-container font-label text-label-md inline-flex items-center">My Academics</a>
+        <a href="../auth-login/Login.html" class="min-h-[44px] px-md rounded-md text-on-surface-variant hover:bg-surface-container font-label text-label-md inline-flex items-center">Sign out</a>
+      </nav>
+      <div class="flex items-center gap-sm">
+        <a href="../shared-states/NotificationsAndErrors.html" aria-label="Notifications" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-md border border-outline-variant text-secondary hover:bg-surface-container active:scale-[0.96] transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+        </a>
+        <div class="w-[36px] h-[36px] rounded-full bg-secondary text-on-secondary flex items-center justify-center font-headline text-label-lg">CO</div>
+      </div>
+    </header>
+
+    <main class="w-full max-w-[760px] mx-auto p-lg flex flex-col gap-lg">
+      <!-- KPI Row -->
+      <section class="grid grid-cols-2 gap-md animate-surface-enter">
+        <article class="bg-surface rounded-xl border border-outline-variant p-lg shadow-sm">
+          <p class="font-label text-label-md text-on-surface-variant">Attendance Rate</p>
+          <p class="font-headline text-headline-md text-secondary tabular-nums mt-xs">98.1%</p>
+          <p class="font-label text-label-md text-primary mt-xs">52 Present</p>
+        </article>
+        <article class="bg-surface rounded-xl border border-outline-variant p-lg shadow-sm">
+          <p class="font-label text-label-md text-on-surface-variant">Term 1 Average</p>
+          <p class="font-headline text-headline-md text-secondary tabular-nums mt-xs">82.0%</p>
+          <p class="font-label text-label-md text-on-surface-variant mt-xs">Grade A</p>
+        </article>
+      </section>
+
+      <!-- Today's Timetable Preview -->
+      <section class="bg-surface rounded-xl border border-outline-variant p-lg shadow-sm flex flex-col gap-md animate-surface-enter">
+        <header class="flex items-center justify-between">
+          <h2 class="font-headline text-title-lg text-secondary">Today&#39;s Timetable</h2>
+          <a href="../student-academics/StudentAcademics.html" class="min-h-[44px] inline-flex items-center font-label text-label-md text-primary hover:underline">Full schedule</a>
+        </header>
+        <div class="divide-y divide-outline-variant">
+          <div class="py-sm flex justify-between"><span class="font-title text-title-md text-secondary">08:00 AM • Mathematics</span><span class="font-label text-label-md text-on-surface-variant">Mrs. Okafor</span></div>
+          <div class="py-sm flex justify-between"><span class="font-title text-title-md text-secondary">09:00 AM • Basic Science</span><span class="font-label text-label-md text-on-surface-variant">Mrs. Okafor</span></div>
+          <div class="py-sm flex justify-between"><span class="font-title text-title-md text-secondary">10:00 AM • English</span><span class="font-label text-label-md text-on-surface-variant">Ms. Adewale</span></div>
+        </div>
+      </section>
+
+      <!-- Primary Action: View & Download Report Card -->
+      <a href="../student-academics/StudentAcademics.html" class="w-full min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+        <span>View My Report Card</span>
+      </a>
+    </main>
+
+    <nav aria-label="Student mobile navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-variant h-[64px] grid grid-cols-5">
+      <a href="StudentDashboard.html" class="flex flex-col items-center justify-center gap-0.5 text-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span><span class="font-label text-label-sm">Home</span></a>
+      <a href="../student-academics/StudentAcademics.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span><span class="font-label text-label-sm">Timetable</span></a>
+      <a href="../student-academics/StudentAcademics.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">grading</span><span class="font-label text-label-sm">Results</span></a>
+      <a href="../student-academics/StudentAcademics.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">event_available</span><span class="font-label text-label-sm">Attend</span></a>
+      <a href="../auth-login/Login.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">logout</span><span class="font-label text-label-sm">Sign out</span></a>
+    </nav>
+  </div>
+
+
+</body></html>

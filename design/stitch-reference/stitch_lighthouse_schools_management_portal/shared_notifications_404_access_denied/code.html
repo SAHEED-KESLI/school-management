@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications, 404 &amp; Access Denied — Lighthouse Schools</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A43',
+        'on-navy': '#FFFFFF',
+        'emerald': '#0E7C5A',
+        'on-emerald': '#FFFFFF',
+        'amber': '#F2A93B',
+        'on-amber': '#2A1800',
+        'off-white': '#F7F9FB',
+        'slate-body': '#1E293B',
+        'slate-muted': '#64748B',
+        'primary': '#0E7C5A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9F5EC',
+        'on-primary-container': '#002115',
+        'secondary': '#0F2A43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D0E4FF',
+        'on-secondary-container': '#001D35',
+        'warning': '#F2A93B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#452B00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-dim': '#F7F9FB',
+        'surface-container': '#EEF1F8',
+        'on-surface-variant': '#64748B',
+        'outline': '#C3C6CE',
+        'outline-variant': '#E0E2EA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        '2xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-lg min-h-[60px] flex items-center justify-between gap-sm">
+      <a href="../auth-login/Login.html" onclick="if(history.length&gt;1){history.back();return false;}" class="inline-flex items-center gap-xs min-h-[44px] px-xs rounded-md text-secondary hover:bg-surface-container font-label text-label-lg">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span>Back</span>
+      </a>
+      <div class="flex items-center gap-xs">
+        <button type="button" onclick="switchShared(&#39;notif&#39;)" id="sh-notif" class="min-h-[44px] px-sm rounded-md bg-secondary text-on-secondary font-label text-label-md active:scale-[0.98] transition-transform duration-state-change">Notifications</button>
+        <button type="button" onclick="switchShared(&#39;404&#39;)" id="sh-404" class="min-h-[44px] px-sm rounded-md text-secondary hover:bg-surface-container font-label text-label-md active:scale-[0.98] transition-transform duration-state-change">404</button>
+        <button type="button" onclick="switchShared(&#39;denied&#39;)" id="sh-denied" class="min-h-[44px] px-sm rounded-md text-secondary hover:bg-surface-container font-label text-label-md active:scale-[0.98] transition-transform duration-state-change">Access Denied</button>
+      </div>
+    </header>
+
+    <main class="w-full max-w-[600px] mx-auto p-lg flex-1 flex flex-col justify-center">
+      <!-- 1. Global Notifications -->
+      <section id="view-notif" class="bg-surface rounded-xl border border-outline-variant p-lg shadow-sm flex flex-col gap-md animate-surface-enter">
+        <header class="flex items-center justify-between">
+          <div class="flex items-center gap-sm">
+            <h1 class="font-headline text-title-lg text-secondary">Notifications</h1>
+            <span id="unread-badge" class="px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">2 unread</span>
+          </div>
+          <button type="button" id="mark-all-btn" onclick="markAllRead()" class="min-h-[44px] px-md rounded-md border border-outline-variant font-label text-label-md text-secondary hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">Mark all read</button>
+        </header>
+        <div class="divide-y divide-outline-variant">
+          <button type="button" onclick="openNotif(this, &#39;../parent-fees/ParentFees.html&#39;)" class="w-full text-left py-md px-sm -mx-sm rounded-md hover:bg-surface-dim flex items-start gap-sm transition-colors duration-state-change">
+            <span class="notif-dot w-[8px] h-[8px] rounded-full bg-primary mt-sm shrink-0"></span>
+            <div class="flex-1">
+              <p class="font-title text-title-md text-secondary">Paystack Receipt Ready</p>
+              <p class="font-body text-body-md text-on-surface-variant">₦125,000 payment for Folake Balogun confirmed.</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant text-[18px] self-center" aria-hidden="true">chevron_right</span>
+          </button>
+          <button type="button" onclick="openNotif(this, &#39;../parent-academics/ParentAcademics.html&#39;)" class="w-full text-left py-md px-sm -mx-sm rounded-md hover:bg-surface-dim flex items-start gap-sm transition-colors duration-state-change">
+            <span class="notif-dot w-[8px] h-[8px] rounded-full bg-warning mt-sm shrink-0"></span>
+            <div class="flex-1">
+              <p class="font-title text-title-md text-secondary">Term 1 Results Published</p>
+              <p class="font-body text-body-md text-on-surface-variant">JSS 2A report cards are now available for PDF download.</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant text-[18px] self-center" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Full-Page 404 Error -->
+      <section id="view-404" hidden class="bg-surface rounded-xl border border-outline-variant p-2xl shadow-sm text-center flex flex-col items-center gap-lg animate-surface-enter">
+        <div class="w-[56px] h-[56px] rounded-full bg-surface-container text-secondary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">search_off</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-secondary">Page not found</h1>
+          <p class="font-body text-body-md text-on-surface-variant mt-xs">The page you are looking for does not exist or has been moved.</p>
+        </div>
+        <a href="../auth-login/Login.html" class="min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">Return to Portal</a>
+      </section>
+
+      <!-- 3. Access Denied (Unauthorized Role) -->
+      <section id="view-denied" hidden class="bg-surface rounded-xl border border-outline-variant p-2xl shadow-sm text-center flex flex-col items-center gap-lg animate-surface-enter">
+        <div class="w-[56px] h-[56px] rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">gpp_bad</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-secondary">Access Denied</h1>
+          <p class="font-body text-body-md text-on-surface-variant mt-xs">Your current role does not have permission to view this private record.</p>
+        </div>
+        <a href="../auth-login/Login.html" class="min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">Go to My Dashboard</a>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="shared-toast" hidden role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-md bg-secondary text-on-secondary px-lg py-md shadow-md flex items-center gap-sm animate-surface-enter">
+    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">done_all</span>
+    <span id="shared-toast-text" class="font-label text-label-md">All notifications marked as read.</span>
+  </div>
+
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('shared-toast');
+      document.getElementById('shared-toast-text').textContent = msg;
+      t.hidden = false;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.hidden = true; }, 2500);
+    }
+    function switchShared(v) {
+      ['notif', '404', 'denied'].forEach(k => {
+        document.getElementById('view-' + k).hidden = (k !== v);
+        document.getElementById('sh-' + k).className = (k === v)
+          ? 'min-h-[44px] px-sm rounded-md bg-secondary text-on-secondary font-label text-label-md active:scale-[0.98] transition-transform duration-state-change'
+          : 'min-h-[44px] px-sm rounded-md text-secondary hover:bg-surface-container font-label text-label-md active:scale-[0.98] transition-transform duration-state-change';
+      });
+    }
+    function updateUnreadCount() {
+      const dots = document.querySelectorAll('.notif-dot:not(.opacity-0)');
+      const badge = document.getElementById('unread-badge');
+      badge.textContent = dots.length === 0 ? 'All read' : dots.length + ' unread';
+      if (dots.length === 0) {
+        badge.className = 'px-sm py-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm tabular-nums';
+      }
+    }
+    function markAllRead() {
+      document.querySelectorAll('.notif-dot').forEach(d => d.classList.add('opacity-0'));
+      updateUnreadCount();
+      showToast('All notifications marked as read.');
+    }
+    function openNotif(btn, url) {
+      const dot = btn.querySelector('.notif-dot');
+      if (dot) dot.classList.add('opacity-0');
+      updateUnreadCount();
+      window.location.href = url;
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot &amp; Reset Password — Lighthouse Schools</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A43',
+        'on-navy': '#FFFFFF',
+        'emerald': '#0E7C5A',
+        'on-emerald': '#FFFFFF',
+        'amber': '#F2A93B',
+        'on-amber': '#2A1800',
+        'off-white': '#F7F9FB',
+        'slate-body': '#1E293B',
+        'slate-muted': '#64748B',
+        'primary': '#0E7C5A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9F5EC',
+        'on-primary-container': '#002115',
+        'secondary': '#0F2A43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D0E4FF',
+        'on-secondary-container': '#001D35',
+        'warning': '#F2A93B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#452B00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-dim': '#F7F9FB',
+        'surface-container': '#EEF1F8',
+        'on-surface-variant': '#64748B',
+        'outline': '#C3C6CE',
+        'outline-variant': '#E0E2EA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        '2xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between p-lg md:p-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="w-full max-w-[440px] mx-auto pt-md flex items-center justify-between">
+      <a href="../auth-login/Login.html" class="inline-flex items-center gap-xs min-h-[44px] px-sm rounded-md text-secondary hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">Back to Sign In</span>
+      </a>
+      <span data-design-text-token="label-sm" class="px-md py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Account Recovery</span>
+    </header>
+
+    <main class="w-full max-w-[440px] mx-auto my-2xl">
+      <!-- Step 1: Request Reset Link -->
+      <section id="step-request" class="bg-surface rounded-xl border border-outline-variant p-xl md:p-2xl shadow-sm flex flex-col gap-lg animate-surface-enter">
+        <header>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-secondary">Reset your password</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-xs">
+            Enter your school or parent email address. We will send a 6-digit verification code.
+          </p>
+        </header>
+
+        <form onsubmit="goToResetStep(event)" class="flex flex-col gap-lg">
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">Email address</span>
+            <input id="reset-email-input" type="email" required inputmode="email" value="tunde.balogun@parent.ng" placeholder="you@lighthouseschools.ng" class="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface px-md py-sm text-body-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </label>
+          <button type="submit" class="w-full min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">
+            <span data-design-text-token="label-lg">Send Verification Code</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Step 2: Enter Code & New Password -->
+      <section id="step-reset" hidden class="bg-surface rounded-xl border border-outline-variant p-xl md:p-2xl shadow-sm flex flex-col gap-lg animate-surface-enter">
+        <header>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-secondary">Create new password</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-xs">
+            Enter the 6-digit code sent to <span id="reset-email-display" class="text-secondary font-medium">tunde.balogun@parent.ng</span> and choose a strong password.
+          </p>
+        </header>
+
+        <form onsubmit="completeReset(event)" class="flex flex-col gap-lg">
+          <label class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">6-digit verification code</span>
+              <button type="button" onclick="resendCode()" class="font-label text-label-md text-primary hover:underline min-h-[44px] inline-flex items-center">Resend code</button>
+            </div>
+            <input type="text" inputmode="numeric" maxlength="6" value="482910" class="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface px-md py-sm font-headline text-title-lg text-secondary tabular-nums tracking-widest focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">New password</span>
+            <input type="password" required minlength="8" placeholder="Minimum 8 characters" class="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface px-md py-sm text-body-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </label>
+          <button type="submit" class="w-full min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">
+            <span data-design-text-token="label-lg">Update Password</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Step 3: Success -->
+      <section id="step-success" hidden class="bg-surface rounded-xl border border-outline-variant p-2xl shadow-sm text-center flex flex-col items-center gap-lg animate-surface-enter">
+        <div class="w-[56px] h-[56px] rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[30px]" aria-hidden="true">check_circle</span>
+        </div>
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary">Password Updated</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-xs">Your Lighthouse Schools account is ready. Sign in with your new password.</p>
+        </div>
+        <a href="../auth-login/Login.html" class="w-full min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">
+          <span data-design-text-token="label-lg">Return to Sign In</span>
+        </a>
+      </section>
+    </main>
+
+    <footer class="w-full max-w-[440px] mx-auto pb-md text-center">
+      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Lighthouse Schools • Lagos, Nigeria</p>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="reset-toast" hidden role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-md bg-secondary text-on-secondary px-lg py-md shadow-md flex items-center gap-sm animate-surface-enter">
+    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">mark_email_read</span>
+    <span id="reset-toast-text" class="font-label text-label-md">Verification code resent.</span>
+  </div>
+
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('reset-toast');
+      document.getElementById('reset-toast-text').textContent = msg;
+      t.hidden = false;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+    }
+    function goToResetStep(e) {
+      e.preventDefault();
+      const email = document.getElementById('reset-email-input').value.trim();
+      if (email) document.getElementById('reset-email-display').textContent = email;
+      document.getElementById('step-request').hidden = true;
+      document.getElementById('step-reset').hidden = false;
+      showToast('6-digit code sent to ' + (email || 'your email'));
+    }
+    function resendCode() {
+      showToast('New 6-digit verification code sent.');
+    }
+    function completeReset(e) {
+      e.preventDefault();
+      document.getElementById('step-reset').hidden = true;
+      document.getElementById('step-success').hidden = false;
+    }
+  </script>
+
+
+</body></html>

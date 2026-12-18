@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Results &amp; Timetable Builder — Admin Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A43',
+        'on-navy': '#FFFFFF',
+        'emerald': '#0E7C5A',
+        'on-emerald': '#FFFFFF',
+        'amber': '#F2A93B',
+        'on-amber': '#2A1800',
+        'off-white': '#F7F9FB',
+        'slate-body': '#1E293B',
+        'slate-muted': '#64748B',
+        'primary': '#0E7C5A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9F5EC',
+        'on-primary-container': '#002115',
+        'secondary': '#0F2A43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D0E4FF',
+        'on-secondary-container': '#001D35',
+        'warning': '#F2A93B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#452B00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-dim': '#F7F9FB',
+        'surface-container': '#EEF1F8',
+        'on-surface-variant': '#64748B',
+        'outline': '#C3C6CE',
+        'outline-variant': '#E0E2EA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        '2xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes surfaceEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-surface-enter { animation: surfaceEnter 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex lg:flex-col lg:w-[248px] lg:shrink-0 bg-navy text-on-navy min-h-[1024px] border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-xl flex items-center gap-md border-b border-on-navy/10">
+        <div class="w-[36px] h-[36px] rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+        </div>
+        <div>
+          <p class="font-headline text-title-md text-on-navy">Lighthouse</p>
+          <p class="font-label text-label-md text-on-navy/70">Lagos • Term 1</p>
+        </div>
+      </div>
+      <nav aria-label="Admin navigation" class="flex-1 p-md flex flex-col gap-xs">
+        <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center gap-md min-h-[44px] px-md rounded-md text-on-navy/85 hover:bg-on-navy/10 font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
+        <a href="../admin-students/Students.html" class="flex items-center gap-md min-h-[44px] px-md rounded-md text-on-navy/85 hover:bg-on-navy/10 font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span><span>Students</span></a>
+        <a href="../admin-teachers-classes/TeachersAndClasses.html" class="flex items-center gap-md min-h-[44px] px-md rounded-md text-on-navy/85 hover:bg-on-navy/10 font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_apron</span><span>Teachers &amp; Classes</span></a>
+        <a href="../admin-fees-payments/FeesAndPayments.html" class="flex items-center gap-md min-h-[44px] px-md rounded-md text-on-navy/85 hover:bg-on-navy/10 font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span><span>Fees &amp; Paystack</span></a>
+        <a href="ResultsAndTimetable.html" class="flex items-center gap-md min-h-[44px] px-md rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">grading</span><span>Results &amp; Timetable</span></a>
+        <a href="../admin-announcements/Announcements.html" class="flex items-center gap-md min-h-[44px] px-md rounded-md text-on-navy/85 hover:bg-on-navy/10 font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span><span>Announcements</span></a>
+      </nav>
+      <div class="p-md border-t border-on-navy/10">
+        <a href="../auth-login/Login.html" class="flex items-center gap-md min-h-[44px] px-md rounded-md text-on-navy/85 hover:bg-on-navy/10 font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span><span>Switch Role / Sign Out</span></a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-0">
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-lg lg:px-2xl min-h-[64px] flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <a href="../admin-dashboard/AdminDashboard.html" aria-label="Back to Admin Dashboard" class="lg:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded-md border border-outline-variant text-secondary hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 class="font-headline text-headline-md text-secondary">Results &amp; Timetable</h1>
+        </div>
+        <div class="flex items-center gap-sm">
+          <a href="../shared-states/NotificationsAndErrors.html" aria-label="Notifications" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-md border border-outline-variant text-secondary hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          </a>
+          <div class="w-[36px] h-[36px] rounded-full bg-secondary text-on-secondary flex items-center justify-center font-headline text-label-lg">OA</div>
+        </div>
+      </header>
+
+      <main class="w-full max-w-[1200px] mx-auto p-lg lg:p-2xl flex flex-col gap-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+          <div role="tablist" aria-label="Results and timetable views" class="flex items-center gap-xs bg-surface p-xs rounded-md border border-outline-variant w-fit">
+            <button type="button" role="tab" aria-selected="true" onclick="switchRtTab(&#39;results&#39;)" id="rt-results" class="min-h-[36px] px-md rounded-sm bg-secondary text-on-secondary font-label text-label-md transition-colors active:scale-[0.98] duration-state-change">Results &amp; Report Cards</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchRtTab(&#39;timetable&#39;)" id="rt-timetable" class="min-h-[36px] px-md rounded-sm text-secondary font-label text-label-md hover:bg-surface-container transition-colors active:scale-[0.98] duration-state-change">Timetable Builder</button>
+          </div>
+          <button type="button" id="lock-term-btn" onclick="toggleTermLock()" class="min-h-[44px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center gap-sm hover:opacity-95 active:scale-[0.98] transition-transform transition-opacity duration-state-change">
+            <span id="lock-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+            <span id="lock-label">Publish &amp; Lock Term 1</span>
+          </button>
+        </div>
+
+        <!-- Results Review & Report Card Generation -->
+        <section id="panel-results" class="bg-surface rounded-xl border border-outline-variant shadow-sm overflow-hidden animate-surface-enter">
+          <div class="p-lg border-b border-outline-variant flex items-center justify-between">
+            <div>
+              <h2 class="font-headline text-title-lg text-secondary">Class Result Submissions (Term 1)</h2>
+              <p class="font-body text-body-md text-on-surface-variant">Review teacher submissions, lock scores, and generate PDF report cards.</p>
+            </div>
+          </div>
+          <div class="divide-y divide-outline-variant">
+            <div class="p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div>
+                <p class="font-title text-title-md text-secondary">JSS 2A — 38 Students</p>
+                <p class="font-label text-label-md text-on-surface-variant">All 9 subjects submitted by Mrs. Ngozi Okafor &amp; team</p>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Published</span>
+                <button type="button" onclick="showToast(&#39;Generating 38 PDF report cards for JSS 2A…&#39;)" class="min-h-[40px] px-md rounded-md border border-outline-variant text-secondary font-label text-label-md inline-flex items-center gap-xs hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+                  <span>Generate 38 PDFs</span>
+                </button>
+              </div>
+            </div>
+            <div class="p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div>
+                <p class="font-title text-title-md text-secondary">SS 1B — 34 Students</p>
+                <p id="ss1b-sub" class="font-label text-label-md text-on-surface-variant">8/9 subjects submitted • Awaiting Chemistry</p>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span id="ss1b-badge" class="px-md py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Pending Review</span>
+                <button type="button" onclick="approveSs1b()" id="ss1b-btn" class="min-h-[40px] px-md rounded-md border border-outline-variant text-secondary font-label text-label-md hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">Approve</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Timetable Builder with Conflict Warning -->
+        <section id="panel-timetable" hidden class="flex flex-col gap-lg animate-surface-enter">
+          <div id="conflict-banner" role="alert" class="rounded-xl bg-warning-container border border-warning p-lg flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-on-warning-container text-[20px]" aria-hidden="true">warning</span>
+              <p class="font-label text-label-lg text-on-warning-container">Schedule conflict: Mrs. Ngozi Okafor is assigned to both JSS 2A and JSS 2B on Monday Period 2 (09:00 AM).</p>
+            </div>
+            <button type="button" onclick="resolveConflict()" class="min-h-[36px] px-md rounded-md bg-surface text-secondary font-label text-label-md border border-outline-variant shrink-0 active:scale-[0.98] transition-transform duration-state-change">Resolve</button>
+          </div>
+          <div class="bg-surface rounded-xl border border-outline-variant p-xl shadow-sm flex flex-col gap-md">
+            <h2 class="font-headline text-title-lg text-secondary">JSS 2A Weekly Timetable</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+              <div class="rounded-md border border-outline-variant p-md">
+                <p class="font-label text-label-md text-on-surface-variant">Mon • 08:00 – 08:45</p>
+                <p class="font-title text-title-md text-secondary mt-xs">Mathematics</p>
+                <p class="font-label text-label-md text-on-surface-variant">Mrs. Ngozi Okafor</p>
+              </div>
+              <div id="conflict-slot" class="rounded-md border border-warning bg-warning-container p-md transition-colors duration-state-change">
+                <p id="conflict-slot-time" class="font-label text-label-md text-on-warning-container">Mon • 09:00 – 09:45 (Conflict)</p>
+                <p id="conflict-slot-subj" class="font-title text-title-md text-on-warning-container mt-xs">Basic Science</p>
+                <p id="conflict-slot-teacher" class="font-label text-label-md text-on-warning-container">Mrs. Ngozi Okafor</p>
+              </div>
+              <div class="rounded-md border border-outline-variant p-md">
+                <p class="font-label text-label-md text-on-surface-variant">Mon • 10:00 – 10:45</p>
+                <p class="font-title text-title-md text-secondary mt-xs">English Language</p>
+                <p class="font-label text-label-md text-on-surface-variant">Ms. Folashade Adewale</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation (<1024px) -->
+    <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-variant h-[64px] grid grid-cols-5">
+      <a href="../admin-dashboard/AdminDashboard.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+        <span class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../admin-students/Students.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+        <span class="font-label text-label-sm">Students</span>
+      </a>
+      <a href="ResultsAndTimetable.html" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">grading</span>
+        <span class="font-label text-label-sm">Results</span>
+      </a>
+      <a href="../admin-fees-payments/FeesAndPayments.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+        <span class="font-label text-label-sm">Fees</span>
+      </a>
+      <a href="../admin-announcements/Announcements.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">campaign</span>
+        <span class="font-label text-label-sm">Alerts</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" hidden role="status" class="fixed bottom-20 lg:bottom-6 right-4 z-50 rounded-md bg-navy text-on-navy px-lg py-md shadow-md flex items-center gap-sm animate-surface-enter">
+    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">check_circle</span>
+    <span id="toast-msg" class="font-label text-label-lg">Saved</span>
+  </div>
+
+  <script>
+    let termLocked = false;
+
+    function switchRtTab(tab) {
+      ['results', 'timetable'].forEach(t => {
+        document.getElementById('panel-' + t).hidden = (t !== tab);
+        const btn = document.getElementById('rt-' + t);
+        btn.setAttribute('aria-selected', String(t === tab));
+        btn.className = (t === tab)
+          ? 'min-h-[36px] px-md rounded-sm bg-secondary text-on-secondary font-label text-label-md transition-colors active:scale-[0.98] duration-state-change'
+          : 'min-h-[36px] px-md rounded-sm text-secondary font-label text-label-md hover:bg-surface-container transition-colors active:scale-[0.98] duration-state-change';
+      });
+    }
+
+    function toggleTermLock() {
+      termLocked = !termLocked;
+      document.getElementById('lock-icon').textContent = termLocked ? 'lock_open' : 'lock';
+      document.getElementById('lock-label').textContent = termLocked ? 'Term 1 Published & Locked' : 'Publish & Lock Term 1';
+      showToast(termLocked ? 'Term 1 results published & locked for all parents' : 'Term 1 results unlocked for teacher edits');
+    }
+
+    function approveSs1b() {
+      document.getElementById('ss1b-sub').textContent = 'All 9 subjects verified & approved';
+      const badge = document.getElementById('ss1b-badge');
+      badge.textContent = 'Published';
+      badge.className = 'px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm';
+      document.getElementById('ss1b-btn').textContent = 'Generate 34 PDFs';
+      showToast('SS 1B results approved and published');
+    }
+
+    function resolveConflict() {
+      document.getElementById('conflict-banner').hidden = true;
+      const slot = document.getElementById('conflict-slot');
+      slot.className = 'rounded-md border border-outline-variant p-md transition-colors duration-state-change';
+      document.getElementById('conflict-slot-time').className = 'font-label text-label-md text-on-surface-variant';
+      document.getElementById('conflict-slot-time').textContent = 'Mon • 09:00 – 09:45';
+      document.getElementById('conflict-slot-subj').className = 'font-title text-title-md text-secondary mt-xs';
+      document.getElementById('conflict-slot-teacher').className = 'font-label text-label-md text-on-surface-variant';
+      document.getElementById('conflict-slot-teacher').textContent = 'Mr. Tunde Adeyemi (Reassigned)';
+      showToast('Schedule conflict resolved');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.hidden = false;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+    }
+  </script>
+
+
+</body></html>

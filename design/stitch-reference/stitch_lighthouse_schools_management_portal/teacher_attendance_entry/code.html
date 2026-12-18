@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Entry — Teacher Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A43',
+        'on-navy': '#FFFFFF',
+        'emerald': '#0E7C5A',
+        'on-emerald': '#FFFFFF',
+        'amber': '#F2A93B',
+        'on-amber': '#2A1800',
+        'off-white': '#F7F9FB',
+        'slate-body': '#1E293B',
+        'slate-muted': '#64748B',
+        'primary': '#0E7C5A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9F5EC',
+        'on-primary-container': '#002115',
+        'secondary': '#0F2A43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D0E4FF',
+        'on-secondary-container': '#001D35',
+        'warning': '#F2A93B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#452B00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-dim': '#F7F9FB',
+        'surface-container': '#EEF1F8',
+        'on-surface-variant': '#64748B',
+        'outline': '#C3C6CE',
+        'outline-variant': '#E0E2EA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        '2xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-[80px] lg:pb-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-lg min-h-[60px] flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm">
+        <a href="../teacher-dashboard/TeacherDashboard.html" aria-label="Back to Teacher Dashboard" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-md text-secondary hover:bg-surface-container active:scale-[0.96] transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-secondary">Mark Attendance</h1>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Mrs. Ngozi Okafor • Teacher</p>
+        </div>
+      </div>
+      <nav aria-label="Teacher desktop navigation" class="hidden lg:flex items-center gap-xs">
+        <a href="../teacher-dashboard/TeacherDashboard.html" class="min-h-[44px] px-md rounded-md text-secondary hover:bg-surface-container font-label text-label-md inline-flex items-center">Home</a>
+        <a href="AttendanceEntry.html" class="min-h-[44px] px-md rounded-md bg-secondary text-on-secondary font-label text-label-md inline-flex items-center">Attendance</a>
+        <a href="../teacher-grades/GradesEntry.html" class="min-h-[44px] px-md rounded-md text-secondary hover:bg-surface-container font-label text-label-md inline-flex items-center">Grades</a>
+        <a href="../teacher-schedule/TeacherSchedule.html" class="min-h-[44px] px-md rounded-md text-secondary hover:bg-surface-container font-label text-label-md inline-flex items-center">Schedule</a>
+        <a href="../auth-login/Login.html" class="min-h-[44px] px-md rounded-md text-on-surface-variant hover:bg-surface-container font-label text-label-md inline-flex items-center">Sign out</a>
+      </nav>
+      <div class="w-[36px] h-[36px] rounded-full bg-secondary text-on-secondary flex items-center justify-center font-headline text-label-lg">NO</div>
+    </header>
+
+    <!-- Success Toast (Hidden until submit) -->
+    <div id="attendance-toast" hidden role="status" class="fixed top-[72px] left-lg right-lg z-30 max-w-[480px] mx-auto rounded-xl bg-secondary text-on-secondary p-lg shadow-sm flex items-center justify-between gap-md animate-surface-enter">
+      <div class="flex items-center gap-sm">
+        <span class="material-symbols-outlined text-primary-container text-[22px]" aria-hidden="true">check_circle</span>
+        <div>
+          <p id="toast-title" data-design-text-token="label-lg" class="font-label text-label-lg">Attendance saved for JSS 2A</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-secondary/80">18 Dec 2026 • Synced to school register</p>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;attendance-toast&#39;).hidden = true" aria-label="Dismiss notification" class="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-on-secondary/10">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <main class="w-full max-w-[760px] mx-auto p-lg flex flex-col gap-lg">
+      <!-- Class & Date Selector -->
+      <section class="bg-surface rounded-xl border border-outline-variant p-lg shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-md animate-surface-enter">
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">Class</span>
+          <select id="att-class-select" onchange="updateClassLabel()" class="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface px-md py-sm text-body-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <option value="JSS 2A">JSS 2A (38 Students)</option>
+            <option value="JSS 2B">JSS 2B (36 Students)</option>
+            <option value="SS 1A">SS 1A (34 Students)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">Date</span>
+          <input type="date" value="2026-12-18" class="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface px-md py-sm text-body-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        </label>
+      </section>
+
+      <!-- Live Summary Strip + Quick Mark All -->
+      <section class="bg-surface rounded-xl border border-outline-variant p-lg flex flex-wrap items-center justify-between gap-sm">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span data-design-text-token="label-sm" class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">Present: <strong id="count-present">3</strong></span>
+          <span data-design-text-token="label-sm" class="px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm tabular-nums">Absent: <strong id="count-absent">1</strong></span>
+          <span data-design-text-token="label-sm" class="px-md py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">Late: <strong id="count-late">1</strong></span>
+        </div>
+        <button type="button" onclick="markAllPresent()" class="min-h-[44px] px-md rounded-md border border-outline-variant text-secondary font-label text-label-md hover:bg-surface-container">
+          Mark all Present
+        </button>
+      </section>
+
+      <!-- Thumb-Reachable One-Tap Student Cards -->
+      <section aria-label="Student attendance list" class="flex flex-col gap-md" id="student-list">
+        <!-- Student 1 -->
+        <article class="student-row bg-surface rounded-xl border border-outline-variant p-lg shadow-sm flex flex-col gap-md" data-status="present">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-md">
+              <div class="w-[40px] h-[40px] rounded-full bg-surface-container text-secondary flex items-center justify-center font-headline text-label-lg">ZB</div>
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-secondary">Bello, Zainab</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">LHS/2025/0142</p>
+              </div>
+            </div>
+            <span class="status-pill inline-flex items-center px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Present</span>
+          </div>
+          <div class="grid grid-cols-4 gap-xs">
+            <button type="button" onclick="setStatus(this, &#39;present&#39;)" class="chip-btn min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-md">Present</button>
+            <button type="button" onclick="setStatus(this, &#39;absent&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Absent</button>
+            <button type="button" onclick="setStatus(this, &#39;late&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Late</button>
+            <button type="button" onclick="setStatus(this, &#39;excused&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Excused</button>
+          </div>
+        </article>
+
+        <!-- Student 2 -->
+        <article class="student-row bg-surface rounded-xl border border-outline-variant p-lg shadow-sm flex flex-col gap-md" data-status="present">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-md">
+              <div class="w-[40px] h-[40px] rounded-full bg-surface-container text-secondary flex items-center justify-center font-headline text-label-lg">CO</div>
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-secondary">Okafor, Chinedu</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">LHS/2025/0189</p>
+              </div>
+            </div>
+            <span class="status-pill inline-flex items-center px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Present</span>
+          </div>
+          <div class="grid grid-cols-4 gap-xs">
+            <button type="button" onclick="setStatus(this, &#39;present&#39;)" class="chip-btn min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-md">Present</button>
+            <button type="button" onclick="setStatus(this, &#39;absent&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Absent</button>
+            <button type="button" onclick="setStatus(this, &#39;late&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Late</button>
+            <button type="button" onclick="setStatus(this, &#39;excused&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Excused</button>
+          </div>
+        </article>
+
+        <!-- Student 3 (Late) -->
+        <article class="student-row bg-surface rounded-xl border border-outline-variant p-lg shadow-sm flex flex-col gap-md" data-status="late">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-md">
+              <div class="w-[40px] h-[40px] rounded-full bg-surface-container text-secondary flex items-center justify-center font-headline text-label-lg">TA</div>
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-secondary">Adeyemi, Toluwase</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">LHS/2025/0204</p>
+              </div>
+            </div>
+            <span class="status-pill inline-flex items-center px-md py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Late</span>
+          </div>
+          <div class="grid grid-cols-4 gap-xs">
+            <button type="button" onclick="setStatus(this, &#39;present&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Present</button>
+            <button type="button" onclick="setStatus(this, &#39;absent&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Absent</button>
+            <button type="button" onclick="setStatus(this, &#39;late&#39;)" class="chip-btn min-h-[44px] rounded-md bg-warning text-on-warning font-label text-label-md">Late</button>
+            <button type="button" onclick="setStatus(this, &#39;excused&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Excused</button>
+          </div>
+        </article>
+
+        <!-- Student 4 (Absent) -->
+        <article class="student-row bg-surface rounded-xl border border-outline-variant p-lg shadow-sm flex flex-col gap-md" data-status="absent">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-md">
+              <div class="w-[40px] h-[40px] rounded-full bg-surface-container text-secondary flex items-center justify-center font-headline text-label-lg">FB</div>
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-secondary">Balogun, Folake</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">LHS/2025/0218</p>
+              </div>
+            </div>
+            <span class="status-pill inline-flex items-center px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">Absent</span>
+          </div>
+          <div class="grid grid-cols-4 gap-xs">
+            <button type="button" onclick="setStatus(this, &#39;present&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Present</button>
+            <button type="button" onclick="setStatus(this, &#39;absent&#39;)" class="chip-btn min-h-[44px] rounded-md bg-error text-on-error font-label text-label-md">Absent</button>
+            <button type="button" onclick="setStatus(this, &#39;late&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Late</button>
+            <button type="button" onclick="setStatus(this, &#39;excused&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Excused</button>
+          </div>
+        </article>
+
+        <!-- Student 5 (Present) -->
+        <article class="student-row bg-surface rounded-xl border border-outline-variant p-lg shadow-sm flex flex-col gap-md" data-status="present">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-md">
+              <div class="w-[40px] h-[40px] rounded-full bg-surface-container text-secondary flex items-center justify-center font-headline text-label-lg">IE</div>
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-secondary">Eze, Ifeanyi</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">LHS/2025/0231</p>
+              </div>
+            </div>
+            <span class="status-pill inline-flex items-center px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Present</span>
+          </div>
+          <div class="grid grid-cols-4 gap-xs">
+            <button type="button" onclick="setStatus(this, &#39;present&#39;)" class="chip-btn min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-md">Present</button>
+            <button type="button" onclick="setStatus(this, &#39;absent&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Absent</button>
+            <button type="button" onclick="setStatus(this, &#39;late&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Late</button>
+            <button type="button" onclick="setStatus(this, &#39;excused&#39;)" class="chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md">Excused</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Single Primary Action -->
+      <button id="submit-att-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="submitAttendance()" class="w-full min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span id="submit-att-label" data-design-text-token="label-lg">Submit JSS 2A Attendance</span>
+      </button>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Teacher mobile navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-variant h-[64px] grid grid-cols-5">
+      <a href="../teacher-dashboard/TeacherDashboard.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="AttendanceEntry.html" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Attend</span>
+      </a>
+      <a href="../teacher-grades/GradesEntry.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">grading</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Grades</span>
+      </a>
+      <a href="../teacher-schedule/TeacherSchedule.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Schedule</span>
+      </a>
+      <a href="../auth-login/Login.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Sign out</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const styles = {
+      present: { btn: 'bg-primary text-on-primary', pill: 'bg-primary-container text-on-primary-container', label: 'Present' },
+      absent: { btn: 'bg-error text-on-error', pill: 'bg-error-container text-on-error-container', label: 'Absent' },
+      late: { btn: 'bg-warning text-on-warning', pill: 'bg-warning-container text-on-warning-container', label: 'Late' },
+      excused: { btn: 'bg-secondary text-on-secondary', pill: 'bg-surface-container text-on-surface', label: 'Excused' }
+    };
+    const idleBtn = 'chip-btn min-h-[44px] rounded-md border border-outline-variant bg-surface text-secondary font-label text-label-md active:scale-[0.98] transition-transform duration-state-change';
+
+    function updateClassLabel() {
+      const cls = document.getElementById('att-class-select').value;
+      document.getElementById('submit-att-label').textContent = 'Submit ' + cls + ' Attendance';
+      document.getElementById('toast-title').textContent = 'Attendance saved for ' + cls;
+    }
+
+    function setStatus(btn, status) {
+      const card = btn.closest('.student-row');
+      card.dataset.status = status;
+      const buttons = card.querySelectorAll('.chip-btn');
+      buttons.forEach(b => { b.className = idleBtn; });
+      btn.className = 'chip-btn min-h-[44px] rounded-md font-label text-label-md active:scale-[0.98] transition-transform duration-state-change ' + styles[status].btn;
+      const pill = card.querySelector('.status-pill');
+      pill.className = 'status-pill inline-flex items-center px-md py-xs rounded-full font-label text-label-sm ' + styles[status].pill;
+      pill.textContent = styles[status].label;
+      updateCounts();
+    }
+    function markAllPresent() {
+      document.querySelectorAll('.student-row').forEach(row => {
+        setStatus(row.querySelector('.chip-btn'), 'present');
+      });
+    }
+    function updateCounts() {
+      let p = 0, a = 0, l = 0;
+      document.querySelectorAll('.student-row').forEach(r => {
+        if (r.dataset.status === 'present') p++;
+        if (r.dataset.status === 'absent') a++;
+        if (r.dataset.status === 'late') l++;
+      });
+      document.getElementById('count-present').textContent = p;
+      document.getElementById('count-absent').textContent = a;
+      document.getElementById('count-late').textContent = l;
+    }
+    function submitAttendance() {
+      const t = document.getElementById('attendance-toast');
+      t.hidden = false;
+      clearTimeout(window._attToastTimer);
+      window._attToastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+    }
+  </script>
+
+
+</body></html>

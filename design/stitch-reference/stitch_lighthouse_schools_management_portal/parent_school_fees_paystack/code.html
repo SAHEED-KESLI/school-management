@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Fees &amp; Paystack — Parent Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A43',
+        'on-navy': '#FFFFFF',
+        'emerald': '#0E7C5A',
+        'on-emerald': '#FFFFFF',
+        'amber': '#F2A93B',
+        'on-amber': '#2A1800',
+        'off-white': '#F7F9FB',
+        'slate-body': '#1E293B',
+        'slate-muted': '#64748B',
+        'primary': '#0E7C5A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9F5EC',
+        'on-primary-container': '#002115',
+        'secondary': '#0F2A43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D0E4FF',
+        'on-secondary-container': '#001D35',
+        'warning': '#F2A93B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#452B00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-dim': '#F7F9FB',
+        'surface-container': '#EEF1F8',
+        'on-surface-variant': '#64748B',
+        'outline': '#C3C6CE',
+        'outline-variant': '#E0E2EA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        '2xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-[80px] lg:pb-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-lg min-h-[60px] flex items-center justify-between gap-sm">
+      <div>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-secondary">School Fees</h1>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Mr. Tunde Balogun • Parent</p>
+      </div>
+      <nav aria-label="Parent desktop navigation" class="hidden lg:flex items-center gap-xs">
+        <a href="../parent-dashboard/ParentDashboard.html" class="min-h-[44px] px-md rounded-md text-secondary hover:bg-surface-container font-label text-label-md inline-flex items-center">Home</a>
+        <a href="../parent-academics/ParentAcademics.html" class="min-h-[44px] px-md rounded-md text-secondary hover:bg-surface-container font-label text-label-md inline-flex items-center">Academics</a>
+        <a href="ParentFees.html" class="min-h-[44px] px-md rounded-md bg-secondary text-on-secondary font-label text-label-md inline-flex items-center">School Fees</a>
+        <a href="../auth-login/Login.html" class="min-h-[44px] px-md rounded-md text-on-surface-variant hover:bg-surface-container font-label text-label-md inline-flex items-center">Sign out</a>
+      </nav>
+      <div class="flex items-center gap-sm">
+        <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+          <span>Paystack</span>
+        </span>
+        <div class="w-[36px] h-[36px] rounded-full bg-secondary text-on-secondary flex items-center justify-center font-headline text-label-lg">TB</div>
+      </div>
+    </header>
+
+    <main class="w-full max-w-[760px] mx-auto p-lg flex flex-col gap-lg">
+      <!-- Child Selector -->
+      <section class="bg-surface rounded-xl border border-outline-variant p-md flex items-center justify-between gap-sm animate-surface-enter">
+        <div class="flex items-center gap-sm">
+          <div id="child-initials" class="w-[36px] h-[36px] rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-headline text-label-md">FB</div>
+          <div>
+            <p id="child-name" data-design-text-token="title-md" class="font-title text-title-md text-secondary">Folake Balogun</p>
+            <p id="child-meta" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">JSS 2A • Term 1 (2026/2027)</p>
+          </div>
+        </div>
+        <button type="button" onclick="switchChild()" class="min-h-[44px] px-md rounded-md border border-outline-variant text-secondary font-label text-label-md hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">Switch child</button>
+      </section>
+
+      <!-- Outstanding Invoice Card (Default View) -->
+      <section id="invoice-view" class="flex flex-col gap-lg animate-surface-enter">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface rounded-xl border border-outline-variant p-xl shadow-sm flex flex-col gap-lg">
+          <header class="flex items-start justify-between gap-sm">
+            <div>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Invoice #INV-2026-0842</p>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-secondary mt-xs">First Term Tuition &amp; Levies</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+              <span>Pending</span>
+            </span>
+          </header>
+
+          <!-- Fee Breakdown -->
+          <div class="rounded-md bg-surface-dim border border-outline-variant p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Tuition Fee (JSS 2)</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-secondary tabular-nums">₦95,000</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Science Lab &amp; ICT Levy</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-secondary tabular-nums">₦20,000</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Exam &amp; Stationery</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-secondary tabular-nums">₦10,000</span>
+            </div>
+            <div class="pt-sm border-t border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-secondary">Total Due</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">₦125,000</span>
+            </div>
+          </div>
+
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">
+            Due by 15 Jan 2027 • Secured by Paystack (Card, Bank Transfer, USSD)
+          </p>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="showSuccessView()" class="w-full min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Pay ₦125,000 via Paystack</span>
+          </button>
+        </article>
+
+        <!-- Payment History List -->
+        <section class="bg-surface rounded-xl border border-outline-variant p-lg shadow-sm flex flex-col gap-md">
+          <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-secondary">Payment History</h3>
+          <div class="divide-y divide-outline-variant">
+            <div class="py-md flex items-center justify-between gap-sm">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-secondary">3rd Term Tuition (2025/2026)</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">14 Apr 2026 • Paystack Card</p>
+              </div>
+              <div class="text-right flex flex-col items-end gap-xs">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-secondary tabular-nums">₦120,000</span>
+                <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Paid</span>
+              </div>
+            </div>
+            <div class="py-md flex items-center justify-between gap-sm">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-secondary">School Bus Fee (Term 3)</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">18 Apr 2026 • Bank Transfer</p>
+              </div>
+              <div class="text-right flex flex-col items-end gap-xs">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-secondary tabular-nums">₦45,000</span>
+                <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Paid</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Dedicated Payment Success + Receipt View (Hidden until Pay clicked) -->
+      <section id="success-view" hidden class="bg-surface rounded-xl border border-outline-variant p-2xl shadow-sm text-center flex flex-col items-center gap-lg animate-surface-enter">
+        <div class="w-[64px] h-[64px] rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[36px]" aria-hidden="true">check_circle</span>
+        </div>
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary">Payment Successful</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-xs">
+            Your payment for Folake Balogun (JSS 2A) has been confirmed by Paystack.
+          </p>
+        </div>
+        <div class="w-full rounded-md bg-surface-dim border border-outline-variant p-lg flex flex-col gap-sm text-left">
+          <div class="flex justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Amount Paid</span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-secondary tabular-nums">₦125,000</span>
+          </div>
+          <div class="flex justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Paystack Ref</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-secondary tabular-nums">PSK-LHS-994821</span>
+          </div>
+          <div class="flex justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Date</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-secondary">18 Dec 2026, 10:31 AM</span>
+          </div>
+        </div>
+        <div class="w-full flex flex-col gap-sm">
+          <button type="button" onclick="downloadReceipt()" class="w-full min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">Download PDF Receipt</span>
+          </button>
+          <button type="button" onclick="showInvoiceView()" class="w-full min-h-[44px] px-xl rounded-md border border-outline-variant text-secondary font-label text-label-lg hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">
+            Back to Invoices
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast -->
+    <div id="fees-toast" hidden role="status" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-md bg-secondary text-on-secondary px-lg py-md shadow-md flex items-center gap-sm animate-surface-enter">
+      <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">check_circle</span>
+      <span id="fees-toast-text" class="font-label text-label-md">Receipt downloaded.</span>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Parent mobile navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-variant h-[64px] grid grid-cols-5">
+      <a href="../parent-dashboard/ParentDashboard.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../parent-academics/ParentAcademics.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Attend</span>
+      </a>
+      <a href="../parent-academics/ParentAcademics.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">grading</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Results</span>
+      </a>
+      <a href="ParentFees.html" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Fees</span>
+      </a>
+      <a href="../auth-login/Login.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Sign out</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    let childIdx = 0;
+    const children = [
+      { initials: 'FB', name: 'Folake Balogun', meta: 'JSS 2A • Term 1 (2026/2027)' },
+      { initials: 'TB', name: 'Tobi Balogun', meta: 'Primary 5B • Term 1 (2026/2027)' }
+    ];
+    function showFeesToast(msg) {
+      const t = document.getElementById('fees-toast');
+      document.getElementById('fees-toast-text').textContent = msg;
+      t.hidden = false;
+      clearTimeout(window._fToastTimer);
+      window._fToastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+    }
+    function switchChild() {
+      childIdx = (childIdx + 1) % children.length;
+      const c = children[childIdx];
+      document.getElementById('child-initials').textContent = c.initials;
+      document.getElementById('child-name').textContent = c.name;
+      document.getElementById('child-meta').textContent = c.meta;
+      showFeesToast('Switched to ' + c.name);
+    }
+    function showSuccessView() {
+      document.getElementById('invoice-view').hidden = true;
+      document.getElementById('success-view').hidden = false;
+    }
+    function showInvoiceView() {
+      document.getElementById('success-view').hidden = true;
+      document.getElementById('invoice-view').hidden = false;
+    }
+    function downloadReceipt() {
+      showFeesToast('PDF receipt PSK-LHS-994821 downloaded.');
+    }
+  </script>
+
+
+</body></html>
