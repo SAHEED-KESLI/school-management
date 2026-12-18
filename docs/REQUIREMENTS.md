@@ -1,149 +1,127 @@
-# Lighthouse Schools — Requirements
+# Lighthouse Schools — Requirements Specification
 
-**Product:** School Management System (single school, Lagos, Nigeria)
-**Source of truth:** `design/stitch-reference/` — 18 reference screens + `full_ux_journey_prototype_spec.md` + `lighthouse_schools_design_system.md`.
-**Scale:** ~500 students (504 in reference data) · ~30 teachers · ~5 admins · ~500 parents.
-**Roles:** Admin, Teacher, Parent, Student (plus Shared views).
+**Source of truth:** `design/stitch-reference/` (Real Stitch HTML download from Google Stitch, Lighthouse Schools, 19 screens).
+**Status:** Design reference only — do NOT copy HTML into `apps/web`. Rebuild in Vite + React + Tailwind v4 + shadcn/ui.
+**Roles (4):** Admin, Teacher, Student, Parent
 
 ---
 
 ## 1. Functional Requirements (FR)
 
-### FR-1 — Authentication & Role-Based Access Control
-- FR-1.1 Users sign in with **email + password** and receive a JWT access token + rotating refresh token.
-- FR-1.2 Four roles: `admin`, `teacher`, `parent`, `student`. Sign-in performs **role-based redirect**: Admin → Admin Dashboard, Teacher → Teacher Dashboard, Parent → Parent Dashboard, Student → Student Dashboard.
-- FR-1.3 Forgot/reset password is a multi-step flow: Request email → enter **6-digit OTP** + new password → success → "Return to Sign In".
-- FR-1.4 Password input has a **toggle visibility** (eye) control; inline validation on blur with `focus-visible` ring.
-- FR-1.5 A parent may link multiple children (child switcher); a teacher sees only their own salary (see FR-3.3).
+### FR-1: Authentication & Role Routing
+| ID | Requirement | Roles | Screen |
+|----|-------------|-------|--------|
+| FR-1.1 | Email/password login with inline validation on blur; password visibility toggle | All | Login |
+| FR-1.2 | Post-login redirect by role: Admin → Admin Dashboard, Teacher → Teacher Dashboard, Parent → Parent Dashboard, Student → Student Dashboard | All | Login |
+| FR-1.3 | Forgot password: send reset link → 6-digit OTP → new password → return to sign in | All | Forgot Password |
+| FR-1.4 | Every endpoint/screen must check user role (admin, teacher, student, parent) before rendering or returning data | All | All |
+| FR-1.5 | Shared notifications, 404 error, and access-denied states with "Mark all read", "Go to Dashboard", "Return Home" | All | Notifications & Errors |
 
-### FR-2 — Student Management (Admin)
-- FR-2.1 Search by name or admission number + **filter by class** (live, `120ms`).
-- FR-2.2 Enroll Student is a **3-step flow**: Step 1 Bio & Class (surname, first/middle name, class, gender) → Step 2 Guardian & Medical (guardian name, phone, medical notes) → Step 3 Fee Plan & confirmation.
-- FR-2.3 Admission number is system-generated and unique (e.g. `LHS/2025/0218`).
-- FR-2.4 Student Profile shows **4 tabs**: Overview, Attendance, Results, Fees — with attendance %, average/position, and fee balance.
-- FR-2.5 Deactivate Student is a destructive action with confirmation; keeps historical grades/receipts archived.
-- FR-2.6 Directory count (e.g. "504") is displayed and updates after enrollment.
+### FR-2: Admin Journey
+| ID | Requirement | Roles | Screen |
+|----|-------------|-------|--------|
+| FR-2.1 | Dashboard with sidebar navigation to Students, Teachers & Classes, Fees & Payments, Results & Timetable, Announcements | Admin | Admin Dashboard |
+| FR-2.2 | Enroll Student via 3-step modal/sheet: Step 1 Bio, Step 2 Class & Parent Link, Step 3 Review & Save; search + class filter live on student rows | Admin | Students |
+| FR-2.3 | Student Profile with 4 tabs (Overview, Attendance, Results, Fees) + Deactivate Student (destructive, with confirmation) | Admin | Students |
+| FR-2.4 | Teachers tab (staff directory) + Classes & Subjects tab (class-subject assignment matrix); Add Teacher with **private Salary (₦)** field (masked by default, reveal toggle) + subject/class assignment; Create Class / Assign Class Teacher & Subject Teachers per arm (e.g., JSS 2A) | Admin | Teachers & Classes |
+| FR-2.5 | Fee Items | Invoices | Payments & Receipts tabs; Generate Term Invoices (batch-create for selected class & term) with confirmation toast; View Receipt on Paid row → printable/downloadable PDF Receipt drawer | Admin | Fees & Payments |
+| FR-2.6 | Results Review & Publish tab + Timetable Builder tab; **Publish & Lock Results** locks term scores and enables Generate PDF Report Cards | Admin | Results & Timetable |
+| FR-2.7 | Timetable Builder: interactive period grid with **Conflict Warning** (Amber banner) when a teacher is double-booked; Save Timetable primary button | Admin | Results & Timetable |
+| FR-2.8 | Announcements: Audience Selector (Whole School | Parents Only | Specific Class) updating recipient count chip; Publish Announcement prepends to Sent History + success toast | Admin | Announcements |
 
-### FR-3 — Teacher & Class Management (Admin)
-- FR-3.1 Teachers view + "Classes & Subjects" assignment matrix; "Add Teacher" with Full Name, School Email, Primary Subject, and a **private Monthly Gross Salary (₦)** field.
-- FR-3.2 Class view shows class teacher, student count, and subject–teacher mapping (e.g. "Mathematics (N. Okafor) • English (F. Adewale)").
-- FR-3.3 **Salary privacy**: salary is stored as a private field; only Admin and the teacher themself can view it (teacher's own is masked with a reveal toggle `₦••••••`). Never shown to other teachers, students, or parents.
+### FR-3: Teacher Journey
+| ID | Requirement | Roles | Screen |
+|----|-------------|-------|--------|
+| FR-3.1 | Dashboard quick actions: Mark Attendance, Enter Scores; Profile tab/avatar showing **teacher's own salary only** (eye toggle); never shows other teachers' salaries | Teacher | Teacher Dashboard |
+| FR-3.2 | Attendance Entry: Class & Date native pickers load class roster; One-tap status chips (Present | Absent | Late | Excused), ≥44px touch targets, instant color feedback; Mark all Present; Submit Attendance with confirmation toast | Teacher | Attendance Entry |
+| FR-3.3 | Grades Entry: Class / Subject / Term selectors load student score grid; CA1 (20) + CA2 (20) + Exam (60) inputs auto-compute Total (100), Grade (A–F), Position live; Save Draft (secondary) / Submit for Approval (primary) | Teacher | Grades Entry |
+| FR-3.4 | Teacher Schedule: My Timetable (read-only weekly) + Class Announcements (compose for own class parents) tabs | Teacher | Teacher Timetable & Announcements |
 
-### FR-4 — Daily Attendance (Teacher)
-- FR-4.1 Teacher selects **Class + Date**, loads the roster.
-- FR-4.2 Four one-tap status chips per student, ≥44px: **Present | Absent | Late | Excused** (Emerald/Red/Amber/Slate feedback, `120ms`).
-- FR-4.3 Live summary counts (Present/Absent/Late) + **"Mark all Present"** quick action.
-- FR-4.4 Submit Attendance (single primary action) → confirmation toast, synced to school register.
-- FR-4.5 One attendance record per student per date (UNIQUE student+date).
+### FR-4: Parent Journey
+| ID | Requirement | Roles | Screen |
+|----|-------------|-------|--------|
+| FR-4.1 | Dashboard: Child Switcher between linked children; Pay ₦... Now primary → Fees; View Results / Attendance cards → Academics | Parent | Parent Dashboard |
+| FR-4.2 | Fees: Pay ₦... via Paystack primary → Paystack success screen with transaction reference + Download PDF Receipt | Parent | Parent Fees (Paystack) |
+| FR-4.3 | Academics: Tabs (Results & Report Card | Attendance History | Announcements); Term selector; subject grades table/cards; Download PDF Report Card (primary); monthly attendance calendar/history | Parent | Parent Academics |
 
-### FR-5 — Results & Grades (Teacher + Admin)
-- FR-5.1 Teacher selects Class / Subject / Term, loads the score grid.
-- FR-5.2 Score entry uses **CA1 (max 20) + CA2 (max 20) + Exam (max 60)** → auto-computed **Total (100)**, **Grade (A–F)**, and **Position** live.
-- FR-5.3 Grade thresholds (from reference): ≥80 A, ≥70 B, ≥60 C, ≥50 D, <50 F.
-- FR-5.4 Grade **state** lifecycle: `draft` → `submitted` (Submit for Approval) → `published` (admin approves) → `locked` (Publish & Lock).
-- FR-5.5 Only the assigned subject teacher or admin can enter/edit scores; students and parents are read-only.
+### FR-5: Student Journey
+| ID | Requirement | Roles | Screen |
+|----|-------------|-------|--------|
+| FR-5.1 | Dashboard: Today's Timetable preview, Latest Results summary, Attendance Rate, Recent Announcements; Bottom Nav: Home | Timetable | Results | Attendance | Profile | Student | Student Dashboard |
+| FR-5.2 | Academics: Tabs (Timetable | My Results | My Attendance | My Profile); read-only views; Download Report Card (PDF) | Student | Student Academics |
 
-### FR-6 — Publish & Lock Workflow (Admin)
-- FR-6.1 Results Review lists each class with submission status (e.g. "8/9 subjects submitted • Awaiting Chemistry", "Pending Review", "Published").
-- FR-6.2 **Publish & Lock Term** (primary action) locks scores for all parents; unlock re-opens teacher edits.
-- FR-6.3 After lock, **Generate PDF Report Cards** becomes available per class (e.g. "Generate 38 PDFs").
+### FR-6: Grades Workflow & Calculation (Backend-enforced)
+| ID | Requirement |
+|----|-------------|
+| FR-6.1 | Grade status lifecycle: **draft → submitted → published → locked**. Once locked, teacher cannot edit. |
+| FR-6.2 | Grade math (backend-calculated): CA1(20) + CA2(20) + Exam(60) = Total(100) → Grade (A–F) → Position. |
+| FR-6.3 | Publish & Lock action (Admin only) locks term scores and enables Generate PDF Report Cards. |
 
-### FR-7 — Report Cards (PDF)
-- FR-7.1 Report card PDF generated per student per term; downloadable by parent and student ("Download PDF Report Card").
-- FR-7.2 PDF stored in object storage (key/URL), never in the DB; downloaded via short-lived signed URL.
+### FR-7: Attendance
+| ID | Requirement |
+|----|-------------|
+| FR-7.1 | Attendance statuses ONLY: Present | Absent | Late | Excused. No other values allowed. |
+| FR-7.2 | Teacher submits per class per day; one-tap chips with ≥44px touch targets. |
 
-### FR-8 — Fees, Invoices & Payments (Admin + Parent, Paystack)
-- FR-8.1 Admin tabs: **Payments & Receipts** and **Fee Items & Invoices**.
-- FR-8.2 **Generate Term Invoices** batch-creates invoices for a class/term (e.g. "504 Term 1 students").
-- FR-8.3 Fee schedule per level: Primary 1–6 ₦110,000 · JSS 1–3 ₦125,000 · SS 1–3 ₦145,000.
-- FR-8.4 Parent views an invoice with itemized breakdown (Tuition, Science Lab & ICT Levy, Exam & Stationery) + total due + due date.
-- FR-8.5 Parent pays via **Paystack** (Card / Bank Transfer / USSD). Payment is marked **paid only after Paystack webhook verification** (see NFR-4).
-- FR-8.6 Payment **receipt (PDF)** with reference (e.g. `PSK-LHS-994821`), amount, channel, date; downloadable.
-- FR-8.7 Payment history list with status chips: Paid / Partial / Overdue.
+### FR-8: Fees & Payments (Paystack)
+| ID | Requirement |
+|----|-------------|
+| FR-8.1 | Parent pays school fees via Paystack; success screen shows transaction reference. |
+| FR-8.2 | **Never mark payment paid before Paystack webhook verification.** |
+| FR-8.3 | `payments.reference` must be UNIQUE. |
+| FR-8.4 | Download PDF Receipt after successful payment. |
 
-### FR-9 — Timetable Management (Admin + Teacher/Student read)
-- FR-9.1 **Timetable Builder** shows the weekly period grid per class (day, time, subject, teacher).
-- FR-9.2 **Conflict detection**: amber warning banner when a teacher is double-booked (e.g. "Mrs. Ngozi Okafor is assigned to both JSS 2A and JSS 2B on Monday Period 2"), with Resolve action.
-- FR-9.3 Teachers view their own weekly timetable (read-only); students view their class timetable (read-only).
+### FR-9: Timetable Conflict
+| ID | Requirement |
+|----|-------------|
+| FR-9.1 | Timetable Builder shows Amber Conflict Warning banner when a teacher is double-booked (same period, same day). |
 
-### FR-10 — Announcements (Admin + Teacher, Parent view)
-- FR-10.1 Admin **Compose Announcement** with Target Audience selector (Whole School / All Parents / Specific Class) that updates a recipient-count chip.
-- FR-10.2 **Publish Announcement** prepends to Sent History and queues SMS/Push delivery; history shows audience badge + delivery count ("492 delivered").
-- FR-10.3 Teachers can "Message [class] Parents" (e.g. "Send to 38 Parents") for their own class.
+### FR-10: Salary Privacy
+| ID | Requirement |
+|----|-------------|
+| FR-10.1 | Teacher sees ONLY own salary, never other teachers' salaries. Never return salary in teacher list API. |
+| FR-10.2 | Salary field masked by default with reveal toggle on Add Teacher / Teacher Profile. |
 
-### FR-11 — Role-Specific Dashboards
-- FR-11.1 **Admin**: KPI tiles (Active Students 504, Today's Attendance 94.8%, Fees Collected ₦52.4M, Outstanding ₦9.6M), fee-collection bar chart, recent activity, recent payments table.
-- FR-11.2 **Teacher**: greeting + role, quick actions (Mark Attendance / Enter Scores), Today's Classes, private own salary card.
-- FR-11.3 **Parent**: child overview, Next Payment Due CTA ("Pay ₦125,000 via Paystack"), Latest Results + Attendance summary cards, announcements preview.
-- FR-11.4 **Student**: attendance rate, term average, Today's Timetable, "View My Report Card" action.
-
-### FR-12 — Notifications & Shared States
-- FR-12.1 Global Notifications with unread badge ("2 unread"), per-item unread dots, "Mark all read".
-- FR-12.2 Full-page **404** and **Access Denied** (unauthorized role) screens with "Return to Portal" / "Go to My Dashboard".
-
-### FR-13 — UI States (all data views)
-- FR-13.1 Loading = shimmer **skeleton** loaders mirroring layout; empty state with a single next action; error banner with Retry; offline "Reconnecting…" indicator with cached data; success toast.
+### FR-11: Animation & Motion Tokens
+| ID | Token | Duration | Timing | Usage |
+|----|-------|----------|--------|-------|
+| FR-11.1 | state-change | 120ms | ease-out | Button hover, active press (scale 0.99), focus ring, attendance chip toggle, tab selection |
+| FR-11.2 | surface-enter | 200ms | cubic-bezier(0.2,0,0,1) | Mobile bottom sheets, modal dialogs, toasts, multi-step form transitions |
+| FR-11.3 | surface-exit | 150ms | cubic-bezier(0.3,0,1,1) | Dismissing modals, toasts, alert banners |
+| FR-11.4 | reduced-motion | — | — | Respect `prefers-reduced-motion: reduce`; no layout-thrashing |
 
 ---
 
 ## 2. Non-Functional Requirements (NFR)
 
 | ID | Category | Requirement |
-| --- | --- | --- |
-| NFR-1 | Performance | Dashboard (and primary lists) render server data in **under 2 seconds** (p95) on a 4G connection. |
-| NFR-2 | Privacy | **Teachers cannot view other teachers' salaries.** Salary is a private field, admin/self-only, masked by default. |
-| NFR-3 | Integrity | **Students (and parents) cannot modify grades.** Grade writes require the assigned subject teacher or admin; publish & lock finalizes results. |
-| NFR-4 | Payment correctness | **A failed fee payment must never be marked paid.** Payment state changes only on a signature-verified Paystack webhook; `reference` is UNIQUE (idempotent). |
-| NFR-5 | Low-end compatibility | Works on cheap Android phones (≤2 GB RAM, 360–390px viewport) with low data usage; ≥44px touch targets; data tables collapse to stacked cards. |
-| NFR-6 | Security | HTTPS; JWT rotation; role check on every endpoint; secrets out of code; private PDFs via signed URLs. |
-| NFR-7 | Consistency | Multi-step writes (enrollment, invoice+payment, promotion) in DB transactions; idempotent webhook. |
-| NFR-8 | Availability | 99.5% during term; `/health` proves DB (503 when down). |
-| NFR-9 | Maintainability | Modular monolith; one API contract (`/api/v1/`); typed frontend. |
-| NFR-10 | Accessibility | WCAG 2.1 AA: contrast ≥4.5:1, keyboard focus, labelled inputs, never color-only. |
-| NFR-11 | Backup | Nightly backups; retain attendance/grades/payments ≥3 academic years. |
-
-### Animation / motion tokens (from design system)
-- **State change** `120ms ease-out` — button hover/press (`active:scale-[0.99]`), focus ring, chip toggle, tab selection.
-- **Surface enter** `200ms cubic-bezier(0.2, 0, 0, 1)` — bottom sheets, modals/dialogs, toasts, multi-step transitions.
-- **Surface exit** `150ms cubic-bezier(0.3, 0, 1, 1)` — dismissing modals/toasts/alert banners.
-- Respect `prefers-reduced-motion: reduce`; no layout-thrashing animations.
+|----|----------|-------------|
+| NFR-1 | Performance | Fast and legible on budget Android phones over slow data connections; shimmer skeletons during loading; subtle "Reconnecting…" on slow networks. |
+| NFR-2 | Responsive | Mobile-first (360–390px Android); Desktop ≥1024px with fixed left Navy sidebar (240px) + sticky top bar (64px). Mobile uses fixed bottom nav (64px). Data tables collapse into stacked single-column cards (no horizontal scroll). |
+| NFR-3 | Accessibility | Touch targets ≥44px; status colors always paired with text labels or icons (never color alone); focus-visible ring (ring-2 ring-primary); sentence case labels. |
+| NFR-4 | Security | Never commit .env/keys/secrets; role check on every endpoint; payments.reference UNIQUE; salary never in teacher list; Paystack webhook verification before marking paid. |
+| NFR-5 | Database | PostgreSQL 16 only. Never SQLite. |
+| NFR-6 | API | /api/v1/ + /health + OpenAPI. Envelope: `{ success, message, data }`. |
+| NFR-7 | Currency/Format | Nigerian Naira `₦` with comma separators (`₦125,000`); tabular numerals; dates `18 Dec 2026`. |
 
 ---
 
-## 3. Screen Inventory (from Stitch reference)
+## 3. Screen Inventory (19 screens across 4 roles + shared)
 
-**Auth & Shared (5):** Login · Forgot/Reset Password · Notifications · 404 Error · Access Denied.
-**Admin (6):** Admin Dashboard · Students (Directory + 3-step Enroll + Profile) · Teachers & Classes · Fees & Paystack · Results & Timetable · Announcements.
-**Teacher (4):** Teacher Dashboard (+ own salary) · Attendance Entry · Grades Entry · Schedule & Class Announcements.
-**Parent (3):** Parent Dashboard · School Fees (Paystack + receipt) · Academics (Results/Report Card/Attendance).
-**Student (2):** Student Dashboard · My Academics (Timetable/Results/Profile).
+**Auth & Shared (3):** Login, Forgot Password, Notifications & Errors (404 / Access Denied)
 
-> The reference contains **18 screen files**; the shared file `shared_notifications_404_access_denied` bundles 3 distinct screens (Notifications, 404, Access Denied). All are enumerated above so none are skipped.
+**Admin (6):** Admin Dashboard, Students, Teachers & Classes, Fees & Payments, Results & Timetable, Announcements
+
+**Teacher (4):** Teacher Dashboard, Attendance Entry, Grades Entry, Teacher Timetable & Announcements
+
+**Parent (3):** Parent Dashboard, Parent Fees (Paystack), Parent Academics
+
+**Student (3):** Student Dashboard, Student Academics
 
 ---
 
-## 4. User Stories
-
-### Admin
-- As an admin, I want to enroll a student in a 3-step flow so records are complete and consistent.
-- As an admin, I want to search and filter students by class so I can find anyone quickly.
-- As an admin, I want to add teachers with a private salary field so payroll stays confidential.
-- As an admin, I want to generate term invoices in bulk so billing is consistent.
-- As an admin, I want to publish & lock results and generate PDF report cards so grades are final and shareable.
-- As an admin, I want the timetable builder to flag double-booked teachers so schedules never clash.
-- As an admin, I want to publish announcements to a chosen audience so parents are informed.
-
-### Teacher
-- As a teacher, I want one-tap attendance chips (Present/Absent/Late/Excused) so marking is fast on a phone.
-- As a teacher, I want to enter CA1/CA2/Exam with live total/grade/position so scoring is transparent.
-- As a teacher, I want to save a draft and submit scores for approval so I can review before publishing.
-- As a teacher, I want to see my own salary (masked, with a reveal toggle) and never another teacher's salary.
-
-### Parent
-- As a parent, I want to pay school fees via Paystack and download a receipt so payment is provable.
-- As a parent, I want to see my child's results, report card, and attendance so I can monitor progress.
-- As a parent, I want to switch between my children and read school announcements.
-
-### Student
-- As a student, I want to see my timetable, results, and attendance (read-only).
-- As a student, I want to download my own report card.
+## 4. Out of Scope
+- Copying Stitch HTML into `apps/web` (reference only).
+- Node/Express, Supabase, Firebase, Mongo, Next.js, SQLite.
+- Storing files in DB (only keys/URLs).
+- Marking payment paid before Paystack webhook verification.

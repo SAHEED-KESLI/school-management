@@ -1,130 +1,134 @@
 # Lighthouse Schools — API Contract
 
-- Base path: `/api/v1/`. Ops: `/health`, `/api/schema/`, `/api/docs/`.
-- Envelope: `{ "success": true, "message": "...", "data": { ... } }`.
-- Auth: `Authorization: Bearer <access-token>` (simplejwt). `Public` = no token required.
-- Roles: `admin`, `teacher`, `student`, `parent`. "own" = scoped to that user's own records (parent → linked children).
-- Every endpoint checks role server-side. Grade writes require the assigned subject teacher or admin; salary is admin/self only.
+**Base:** `/api/v1/` + `/health`  
+**Envelope:** `{ success: boolean, message: string, data: object|array|null }`  
+**Auth:** simplejwt (access + refresh tokens)  
+**Role enforcement:** Every endpoint checks role: admin, teacher, student, parent  
+**DB:** PostgreSQL 16 (never SQLite)
 
-## 1. Auth
+---
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| POST | `/api/v1/auth/login` | Public | Email + password → `{ access, refresh, user: { id, role, name } }`. Role drives redirect. |
-| POST | `/api/v1/auth/refresh` | Authenticated | Rotate refresh token → new `{ access, refresh }`. |
-| POST | `/api/v1/auth/logout` | Authenticated | Blacklist refresh token. |
-| POST | `/api/v1/auth/password/reset` | Public | Request reset → sends 6-digit OTP. |
-| POST | `/api/v1/auth/password/reset/confirm` | Public | OTP + new password → reset. |
-| GET | `/api/v1/auth/me` | Authenticated | Current user + role + (parent) linked children. |
+## 1. Authentication
 
-## 2. Students
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/auth/login` | POST | All (public) | Email/password login. Returns access + refresh tokens + user role. Redirects by role. |
+| `/api/v1/auth/refresh` | POST | All | Refresh access token. |
+| `/api/v1/auth/forgot-password` | POST | All (public) | Send reset link / 6-digit OTP. |
+| `/api/v1/auth/reset-password` | POST | All (public) | Validate OTP + set new password. |
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/students` | Admin | List/search/filter (`?search=&class=`), paginated. |
-| POST | `/api/v1/students` | Admin | Enroll a student (3-step payload: bio, class, gender, guardian, phone, medical notes, fee plan). |
-| GET | `/api/v1/students/{id}` | Admin, Teacher, Parent (own), Student (self) | Profile + attendance%/average/fee balance. |
-| PATCH | `/api/v1/students/{id}` | Admin | Edit class/guardian; deactivate (`is_active=false`). |
-| POST | `/api/v1/students/{id}/enroll` | Admin | Enroll/promote into a class for an academic year. |
+---
 
-## 3. Teachers
+## 2. Users / Roles
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/teachers` | Admin | List/search teachers (no salary in list). |
-| POST | `/api/v1/teachers` | Admin | Create teacher (name, email, subject, **private salary**). |
-| GET | `/api/v1/teachers/{id}` | Admin, Teacher (self) | Profile; **salary returned only to admin or the teacher themself**. |
-| PATCH | `/api/v1/teachers/{id}` | Admin | Update teacher, subjects, class assignment. |
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/users/me` | GET | All | Current user profile (role-specific fields). Teacher sees own salary only. |
+| `/api/v1/users` | GET | Admin | List all users. |
+| `/api/v1/users/{id}` | GET/PATCH/DELETE | Admin | User detail / update / deactivate. |
 
-## 4. Classes & Subjects
+---
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/classes` | Admin, Teacher | List classes (level, class teacher, student count). |
-| POST | `/api/v1/classes` | Admin | Create class. |
-| GET | `/api/v1/classes/{id}` | Admin, Teacher, Student (own), Parent (child's) | Class detail + subject–teacher mapping. |
-| PATCH | `/api/v1/classes/{id}` | Admin | Update class / class teacher. |
-| POST | `/api/v1/classes/{id}/assign-subject` | Admin | Assign subject + teacher for an academic year. |
+## 3. Students
 
-## 5. Attendance
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/students` | GET | Admin, Teacher, Parent | List students (Admin: all; Teacher: own class; Parent: linked children). Search + class filter. |
+| `/api/v1/students` | POST | Admin | Enroll student (3-step: bio, class & parent link, review). |
+| `/api/v1/students/{id}` | GET | Admin, Teacher, Parent | Student profile (tabs: Overview, Attendance, Results, Fees). |
+| `/api/v1/students/{id}` | PATCH/DELETE | Admin | Update / deactivate student (destructive, confirmation). |
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/attendance` | Admin, Teacher | List by `?class=&date=` (teacher: own classes only). |
-| POST | `/api/v1/attendance` | Teacher, Admin | Mark daily attendance (status: `present`\|`absent`\|`late`\|`excused`); one per student/day. |
-| PATCH | `/api/v1/attendance/{id}` | Teacher (same day), Admin | Correct a record. |
-| GET | `/api/v1/attendance/my-child` | Parent | Child's attendance (read-only). |
-| GET | `/api/v1/attendance/mine` | Student | Own attendance (read-only). |
-| GET | `/api/v1/attendance/summary` | Admin | Absentee/summary report per class/term. |
+---
 
-## 6. Grades & Results
+## 4. Teachers
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/grades` | Admin, Teacher | List by `?class=&subject=&term=` (teacher: own subject). |
-| POST | `/api/v1/grades` | Teacher (own subject), Admin | Enter `ca1_score` (≤20) + `ca2_score` (≤20) + `exam_score` (≤60); service computes `total`/`grade_letter`/`position`. |
-| PATCH | `/api/v1/grades/{id}` | Teacher (own subject, draft/submitted), Admin | Edit scores before publish/lock. |
-| POST | `/api/v1/grades/submit` | Teacher (own subject) | Transition grade(s) `draft → submitted`. |
-| GET | `/api/v1/grades/mine` | Student | Own results (read-only). |
-| GET | `/api/v1/grades/my-child` | Parent | Child's results (read-only). |
-| POST | `/api/v1/results/publish` | Admin | Approve a class/term: `submitted → published`. |
-| POST | `/api/v1/results/lock` | Admin | **Publish & Lock** a term: `published → locked` (freezes edits). |
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/teachers` | GET | Admin | Teacher directory. **Salary NEVER returned.** |
+| `/api/v1/teachers` | POST | Admin | Add teacher (private salary field masked by default + reveal toggle + subject/class assignment). |
+| `/api/v1/teachers/{id}` | GET/PATCH | Admin, Teacher(self) | Teacher detail. Teacher sees own salary only. |
 
-**Grade payload (write):** `{ student_id, subject_id, school_class_id, term, academic_year, ca1_score, ca2_score, exam_score }` → response `{ …, total, grade_letter, position, state }`.
+---
 
-## 7. Report Cards
+## 5. Classes & Subjects
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| POST | `/api/v1/report-cards/generate` | Admin | Enqueue PDF generation for a class/term (e.g. "Generate 38 PDFs"). |
-| GET | `/api/v1/report-cards` | Admin, Student (own), Parent (child's) | List available report cards. |
-| GET | `/api/v1/report-cards/{id}/download` | Admin, Student (own), Parent (child's) | Return short-lived signed URL to the PDF. |
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/classes` | GET/POST | Admin | List/create classes (level + arm, e.g. JSS 2A). Assign class teacher. |
+| `/api/v1/subjects` | GET/POST | Admin | List/create subjects. |
+| `/api/v1/class-subjects` | GET/POST | Admin | Class-subject assignment matrix. |
 
-## 8. Fees, Invoices & Payments (Paystack)
+---
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/fee-items` | Admin, Parent | List fee items by class/term. |
-| POST | `/api/v1/fee-items` | Admin | Create a fee item. |
-| GET | `/api/v1/fees/invoices` | Admin, Parent (own) | List invoices (status: unpaid/partial/paid/overdue). |
-| POST | `/api/v1/fees/invoices/generate` | Admin | Batch-generate invoices for class/term. |
-| GET | `/api/v1/fees/invoices/{id}` | Admin, Parent (own) | Invoice detail + itemized breakdown + total due. |
-| POST | `/api/v1/payments/initialize` | Parent | Start Paystack transaction for an invoice → `{ authorization_url, reference }`. |
-| POST | `/api/v1/payments/webhook` | Public (Paystack, signature-verified) | Verify + mark payment `success`; idempotent on `reference`. |
-| GET | `/api/v1/payments` | Admin, Parent (own) | List payments + statuses. |
-| GET | `/api/v1/payments/{id}/receipt` | Admin, Parent (own) | Download receipt (signed URL). |
+## 6. Attendance
 
-**Payment response:** `{ reference, amount, channel, status, paid_at, receipt_url }`. `status` becomes `success` **only** via the verified webhook.
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/attendance` | GET | Admin, Teacher, Parent | Attendance records (Teacher: own class; Parent: linked children). Statuses ONLY: Present \| Absent \| Late \| Excused. |
+| `/api/v1/attendance` | POST | Teacher | Submit attendance for class + date (one-tap chips, ≥44px targets). |
+| `/api/v1/attendance/{id}` | PATCH | Teacher | Update attendance status before submission. |
 
-## 9. Timetable
+---
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/timetable` | Authenticated | Role-scoped: teacher → own slots; student → own class; admin → all. |
-| POST | `/api/v1/timetable` | Admin | Create a slot; server rejects teacher/class double-booking (conflict). |
-| PATCH | `/api/v1/timetable/{id}` | Admin | Update a slot. |
-| DELETE | `/api/v1/timetable/{id}` | Admin | Remove a slot. |
+## 7. Grades
 
-## 10. Announcements
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/grades` | GET | Admin, Teacher, Parent, Student | List grades (Teacher: own class/subject; Parent/Student: linked/own). Backend math: CA1(20)+CA2(20)+Exam(60)=Total(100)→Grade→Position. |
+| `/api/v1/grades` | POST | Teacher | Save draft (CA1/CA2/Exam inputs auto-compute total/grade/position). |
+| `/api/v1/grades/{id}/submit` | POST | Teacher | Submit for approval (draft → submitted). |
+| `/api/v1/grades/{id}` | PATCH | Teacher | Edit only while status is draft/submitted (not locked). |
+| `/api/v1/grades/publish` | POST | Admin | **Publish & Lock** — locks term scores, enables Generate PDF Report Cards. |
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/announcements` | Authenticated | List visible announcements (role/class scoped). |
-| POST | `/api/v1/announcements` | Admin, Teacher | Publish (audience: `all`\|`parents`\|`class` + `target_class_id`); queues SMS/email. |
-| PATCH | `/api/v1/announcements/{id}` | Admin, Teacher (author) | Edit. |
-| DELETE | `/api/v1/announcements/{id}` | Admin | Retract. |
+- Lifecycle: draft → submitted → published → locked. Locked = teacher cannot edit.
 
-## 11. Dashboard & Notifications
+---
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/dashboard` | Authenticated | Role-specific aggregates (KPIs, chart, activity) — cached, <2s. |
-| GET | `/api/v1/notifications` | Authenticated | In-app notifications + unread count. |
-| POST | `/api/v1/notifications/read-all` | Authenticated | Mark all read. |
+## 8. Fees & Invoices
 
-## 12. Ops
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/fee-items` | GET/POST | Admin | Fee items (amount, term, session, class). |
+| `/api/v1/invoices` | GET | Admin, Parent | List invoices (Admin: all; Parent: linked children). Status: pending/partial/paid/overdue. |
+| `/api/v1/invoices` | POST | Admin | Generate term invoices (batch for selected class + term). |
+| `/api/v1/invoices/{id}` | GET | Admin, Parent | Invoice detail + View Receipt → PDF receipt drawer. |
 
-| Method | Endpoint | Role | Purpose |
-| --- | --- | --- | --- |
-| GET | `/health` | Public | Liveness + DB check (503 if DB down). |
-| GET | `/api/schema/`, `/api/docs/` | Admin (or dev) | OpenAPI schema + docs (drf-spectacular). |
+---
+
+## 9. Payments (Paystack)
+
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/payments/initialize` | POST | Parent | Initialize Paystack payment. Returns authorization URL + reference. |
+| `/api/v1/payments/webhook` | POST | System (Paystack) | **Webhook — never mark paid before verification.** Verifies reference, updates invoice status, marks `payments.reference` UNIQUE. |
+| `/api/v1/payments` | GET | Admin, Parent | Payment history. `payments.reference` UNIQUE. |
+| `/api/v1/payments/{id}/receipt` | GET | Admin, Parent | Download PDF receipt (URL only, file not stored in DB). |
+
+---
+
+## 10. Timetable
+
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/timetable` | GET | Admin, Teacher, Parent, Student | Timetable entries (class/day/period/term/session). Conflict warning when teacher double-booked. |
+| `/api/v1/timetable` | POST/PATCH | Admin | Save timetable (interactive period grid). |
+| `/api/v1/timetable/conflicts` | GET | Admin | List teacher double-booking conflicts (Amber banner). |
+
+---
+
+## 11. Announcements
+
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/announcements` | GET | All | List announcements (audience-filtered: whole school / parents only / specific class). |
+| `/api/v1/announcements` | POST | Admin, Teacher | Publish announcement (audience selector updates recipient count). |
+| `/api/v1/announcements/{id}` | PATCH/DELETE | Admin | Update / delete announcement. |
+
+---
+
+## 12. Shared States
+
+| Endpoint | Method | Role | Description |
+|----------|--------|------|-------------|
+| `/api/v1/notifications` | GET | All | Notifications list. Mark all read. |
+| `/api/v1/health` | GET | Public | Health check. |

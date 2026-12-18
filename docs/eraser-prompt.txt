@@ -1,78 +1,43 @@
-Lighthouse Schools — Qudra Architecture Diagram (Eraser.io)
+Eraser.io HLD Prompt — Lighthouse Schools (Qudra Stack)
 
-Paste this entire prompt into Eraser.io (diagram-as-code mode) to generate the architecture diagram.
+Create a high-level system design diagram for "Lighthouse Schools", a school management web application for a single K-12 school in Lagos, Nigeria.
 
----
+STACK (do not change):
+- Frontend: apps/web = Vite 6 + React Router 7 + TypeScript strict + Tailwind v4 + shadcn/ui
+- Backend: services/api = Django 6 + DRF + PostgreSQL 16 + Celery + Redis
+- API: /api/v1/ + /health + OpenAPI. Envelope: { success, message, data }
+- Auth: simplejwt (access + refresh tokens)
+- DB: PostgreSQL 16 only (never SQLite)
 
-TITLE: Lighthouse Schools — Qudra Stack Architecture
+ROLES (4): Admin, Teacher, Student, Parent
 
-STYLE:
-- Use clean rectangular nodes with rounded corners (radius 8).
-- Navy (#0F2A43) for sidebar/admin components, Emerald (#0E7C5A) for primary actions/payments, Amber (#F2A93B) for warnings, Red (#DC2626) for errors.
-- Arrows: solid for sync HTTP, dashed for async (Celery), dotted for external.
-- Numbered flow labels (1, 2, 3…) on arrows for the three traced data flows.
-- Legend bottom-left.
+DIAGRAM ELEMENTS (numbered 1-8):
 
-NODES:
-1. [Browser (React SPA)] — apps/web (Vite 6 + React Router 7 + TS + Tailwind v4 + shadcn/ui)
-2. [Nginx / Platform Proxy] — serves SPA; proxies /api/* + /media/* same-origin
-3. [Django API] — services/api (Python 3.13 + Django 6 + DRF + simplejwt)
-   - Auth (simplejwt) + Role Check on every endpoint
-   - Views → Serializers → Services → Selectors (layered)
-4. [PostgreSQL 16] — Primary DB (users, students, teachers, classes, attendance, grades, fees, payments, timetable, announcements)
-5. [Redis] — Cache (dashboard aggregates) + Celery Broker
-6. [Celery Worker + Beat] — PDF generation (report cards, receipts), SMS/email dispatch, invoice generation, reminders
-7. [S3-compatible Object Storage] — Report-card & receipt PDFs (DB stores only keys/URLs)
-8. [Paystack] — External payment gateway (webhook is ONLY authority for marking payment paid)
+1. Client / Browser — apps/web (React Router 7). Role-based routing after login. Desktop = fixed Navy sidebar + sticky top bar; Mobile = top app bar + fixed bottom nav.
+2. Auth screen (Login / Forgot Password) — public, redirects by role to /admin, /teacher, /parent, /student.
+3. API Gateway / Router — /api/v1/ endpoints with role checks on every endpoint.
+4. Backend — services/api (Django 6 + DRF). Views = HTTP only, Serializers = validate/shape, Services = writes, Selectors = reads.
+5. Database — PostgreSQL 16. Models: User(role), Teacher(salary private), Student, Parent, SchoolClass, Subject, TimetableEntry, Attendance(status: Present|Absent|Late|Excused), Grade(status: draft→submitted→published→locked; CA1+CA2+Exam math), FeeItem, Invoice, Payment(reference UNIQUE), Announcement.
+6. Task Queue — Celery + Redis (Paystack webhook verification, PDF report card/receipt generation, batch invoice generation).
+7. Paystack — external payment provider. Webhook verifies payment BEFORE marking invoice paid. payments.reference UNIQUE. Never mark paid before webhook verification.
+8. Response — envelope { success, message, data } returned to apps/web.
 
-EDGES:
-1 --> 2 : HTTPS (same-origin)
-2 --> 3 : /api/v1/* (proxied)
-3 --> 4 : SELECT (selectors) / WRITE (services, transactions)
-3 --> 5 : Cache GET/SET (dashboard <2s) ; Celery enqueue
-5 --> 6 : Broker → Worker
-6 --> 4 : Write PDF keys, update status
-6 --> 7 : Upload PDF → returns key
-6 --> External : Email / SMS dispatch
-3 --> 8 : Initialize payment → Paystack auth URL
-8 --> 3 : POST /payments/webhook (signature-verified) → mark paid (idempotent on reference)
+SECURITY CONSTRAINTS to annotate:
+- Teacher sees ONLY own salary; never in teacher list API.
+- Grades locked → teacher cannot edit.
+- Attendance statuses ONLY: Present | Absent | Late | Excused.
+- Never commit .env/keys/secrets. Never store files in DB (keys/URLs only).
+- Every endpoint checks role: admin, teacher, student, parent.
 
-NUMBERED FLOWS (label on arrows):
-Flow 1 — Attendance (Teacher):
-  1a: GET /attendance?class=&date= (3→4 selector, cached in 5)
-  1b: POST /attendance (3 service, UNIQUE student+date, transaction) → invalidate cache
-  1c: Success toast
+SCREENS → ROUTES (18-19):
+/login, /forgot-password, /notifications
+/admin, /admin/students, /admin/teachers, /admin/fees, /admin/results, /admin/announcements
+/teacher, /teacher/attendance, /teacher/grades, /teacher/schedule
+/parent, /parent/fees, /parent/academics
+/student, /student/academics
 
-Flow 2 — Fees Payment (Paystack):
-  2a: Parent POST /payments/initialize → Payment(pending) + Paystack auth URL
-  2b: Parent pays on Paystack
-  2c: Paystack → POST /payments/webhook (verify sig + status) → idempotent on UNIQUE reference → mark SUCCESS → update Invoice → enqueue receipt PDF (6→7)
-  2d: Failed webhook leaves pending/failed — NEVER paid
+KEY ENDPOINTS to label: /auth/login, /students, /teachers, /attendance, /grades, /fees/invoices, /payments/webhook, /results/publish, /timetable, /announcements
 
-Flow 3 — Results Publish & Report Cards:
-  3a: Teacher POST /grades (CA1+CA2+Exam) → state SUBMITTED
-  3b: Admin POST /results/publish → PUBLISHED ; POST /results/lock → LOCKED
-  3c: Admin POST /report-cards/generate → Celery (6) renders PDFs → upload S3 (7) → write pdf_key
-  3d: Parent/Student GET /report-cards/:id/download → short-lived signed URL → direct PDF
+VISUAL STYLE: Clean, corporate/modern minimalism. Navy #0F2A43 + Emerald #0E7C5A + Amber #F2A93B + Off-white #F7F9FB. Font Inter. Mobile-first. Annotate animation tokens: state-change 120ms ease-out, surface-enter 200ms, surface-exit 150ms.
 
-STITCH SCREEN REFERENCES (for context, not drawn):
-- Auth: Login.html, ForgotPassword.html, NotificationsAndErrors.html
-- Admin: AdminDashboard.html, Students.html (3-step enroll + 4-tab profile), TeachersAndClasses.html (salary masked), FeesAndPayments.html (3 tabs), ResultsAndTimetable.html (Publish & Lock + Timetable Builder w/ conflict), Announcements.html
-- Teacher: TeacherDashboard.html (own salary masked), AttendanceEntry.html (4 chips), GradesEntry.html (live total/grade/position), TeacherSchedule.html
-- Parent: ParentDashboard.html (child switcher), ParentFees.html (Paystack + receipt), ParentAcademics.html (3 tabs + PDF)
-- Student: StudentDashboard.html, StudentAcademics.html (4 tabs + PDF)
-
-LAYOUT:
-- Top row: Browser → Nginx → Django API
-- Middle row: PostgreSQL (left), Redis (center), Celery (right)
-- Bottom row: S3 (left), Paystack (right)
-- Flows arc across as numbered sequences
-
-LEGEND:
-- Solid = Sync HTTP (request/response)
-- Dashed = Async (Celery enqueue/execute)
-- Dotted = External (Paystack, Email/SMS, S3)
-- Navy = Admin/Shell surfaces
-- Emerald = Primary actions / Paid / Present
-- Amber = Warnings / Pending / Partial
-- Red = Errors / Failed / Absent / Destructive
+OUTPUT: Mermaid flowchart or architecture diagram suitable for Eraser.io. Label every component, role boundary, data flow, and security constraint.

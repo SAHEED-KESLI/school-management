@@ -1,17 +1,28 @@
-graph TD
-    N1["1. Login — email + password, role-based redirect"]
-    N2["2. Dashboard — Admin / Teacher / Parent / Student"]
-    N3["3. Attendance — teacher marks Present / Absent / Late / Excused"]
-    N4["4. Grades — teacher enters CA1 (20) + CA2 (20) + Exam (60)"]
-    N5["5. Publish & Lock — admin locks term results"]
-    N6["6. Fees — parent views invoice and pays via Paystack"]
-    N7["7. Payment — Paystack webhook verifies (success)"]
-    N8["8. Receipt / Report Card — download PDF"]
+flowchart TD
+    %% Lighthouse Schools — HLD Flowchart (1-8)
+    %% Roles: Admin, Teacher, Student, Parent
 
-    N1 --> N2
-    N2 --> N3
-    N3 --> N4
-    N4 --> N5
-    N5 --> N6
-    N6 --> N7
-    N7 --> N8
+    1[1. User opens app] --> 2[2. Login screen /api/v1/auth/login]
+    2 --> 3{3. Role-based redirect}
+    3 -->|Admin| 4[4. Admin Dashboard /admin]
+    3 -->|Teacher| 5[5. Teacher Dashboard /teacher]
+    3 -->|Parent| 6[6. Parent Dashboard /parent]
+    3 -->|Student| 7[7. Student Dashboard /student]
+
+    4 --> 8[8. Admin actions: enroll student, manage teachers/classes, fees, publish results, timetable, announcements]
+    5 --> 9[9. Teacher actions: mark attendance, enter grades, view timetable]
+    6 --> 10[10. Parent actions: pay fees via Paystack, view results/attendance]
+    7 --> 11[11. Student actions: view timetable, results, attendance]
+
+    8 --> 12[12. services/api Django + DRF + Postgres 16 + Celery/Redis]
+    9 --> 12
+    10 --> 12
+    11 --> 12
+
+    12 --> 13[13. Paystack webhook verification → mark invoice paid only after confirm]
+    13 --> 14[14. Response envelope {success, message, data} → apps/web React Router 7]
+
+    style 1 fill:#f9f,stroke:#333,stroke-width:2px
+    style 2 fill:#bbf,stroke:#333,stroke-width:2px
+    style 12 fill:#bfb,stroke:#333,stroke-width:2px
+    style 13 fill:#ffb,stroke:#333,stroke-width:2px
