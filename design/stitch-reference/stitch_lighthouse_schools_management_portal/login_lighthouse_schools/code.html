@@ -1,271 +1,642 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In — Lighthouse Schools</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'navy': '#0F2A43',
-        'on-navy': '#FFFFFF',
-        'emerald': '#0E7C5A',
-        'on-emerald': '#FFFFFF',
-        'amber': '#F2A93B',
-        'on-amber': '#2A1800',
-        'off-white': '#F7F9FB',
-        'slate-body': '#1E293B',
-        'slate-muted': '#64748B',
-        'primary': '#0E7C5A',
-        'on-primary': '#FFFFFF',
-        'primary-container': '#D9F5EC',
-        'on-primary-container': '#002115',
-        'secondary': '#0F2A43',
-        'on-secondary': '#FFFFFF',
-        'secondary-container': '#D0E4FF',
-        'on-secondary-container': '#001D35',
-        'warning': '#F2A93B',
-        'on-warning': '#2A1800',
-        'warning-container': '#FFEEDD',
-        'on-warning-container': '#452B00',
-        'error': '#DC2626',
-        'on-error': '#FFFFFF',
-        'error-container': '#FFEDEA',
-        'on-error-container': '#410002',
-        'surface': '#FFFFFF',
-        'on-surface': '#1E293B',
-        'surface-dim': '#F7F9FB',
-        'surface-container': '#EEF1F8',
-        'on-surface-variant': '#64748B',
-        'outline': '#C3C6CE',
-        'outline-variant': '#E0E2EA',
-      },
-      borderRadius: {
-        'sm': '4px',
-        'md': '6px',
-        'DEFAULT': '8px',
-        'lg': '10px',
-        'xl': '12px',
-        '2xl': '16px',
-        'full': '9999px',
-      },
-      spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '20px',
-        '2xl': '24px',
-        '3xl': '32px',
-        'section': '40px',
-      },
-      fontFamily: {
-        'display': ['"Sora"', 'sans-serif'],
-        'headline': ['"Sora"', 'sans-serif'],
-        'title': ['"Inter"', 'sans-serif'],
-        'body': ['"Inter"', 'sans-serif'],
-        'label': ['"Inter"', 'sans-serif'],
-      },
-      fontSize: {
-        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
-        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
-        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
-        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
-      },
-      transitionDuration: {
-        'state-change': '120ms',
-        'surface-enter': '200ms',
-        'surface-exit': '150ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-        'surface-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
-    [hidden] { display: none !important; }
-  </style>
-</head>
-<body class="bg-surface-dim text-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col justify-between p-lg md:p-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
-    <!-- Top Subtle Brand Bar -->
-    <header class="w-full max-w-[440px] mx-auto pt-md flex items-center justify-between">
-      <div class="flex items-center gap-md">
-        <div class="w-[40px] h-[40px] rounded-xl bg-secondary text-on-secondary flex items-center justify-center">
-          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">school</span>
-        </div>
-        <div>
-          <p data-design-text-token="title-lg" class="font-headline text-title-lg text-secondary">Lighthouse Schools</p>
-          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Victoria Island, Lagos</p>
-        </div>
-      </div>
-      <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
-        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
-        <span>Portal</span>
-      </span>
-    </header>
-
-    <!-- Main Auth Card -->
-    <main class="w-full max-w-[440px] mx-auto my-2xl">
-      <section class="bg-surface rounded-xl border border-outline-variant p-xl md:p-2xl shadow-sm animate-surface-enter">
-        <header class="mb-xl">
-          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-secondary text-balance">Sign in to your account</h1>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-xs text-pretty">
-            Access attendance, results, timetables, and Paystack fee payments.
-          </p>
-        </header>
-
-        <!-- Error Alert Banner (Hidden by default, toggleable for QA) -->
-        <div id="login-error-banner" hidden role="alert" class="mb-lg rounded-md bg-error-container border border-error p-md flex items-start gap-sm animate-surface-enter">
-          <span class="material-symbols-outlined text-on-error-container text-[20px] shrink-0" aria-hidden="true">error</span>
-          <div class="flex-1">
-            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-error-container">Incorrect email or password</p>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-error-container mt-xs">Check your credentials and try again, or reset your password below.</p>
-          </div>
-        </div>
-
-        <form id="login-form" class="flex flex-col gap-lg" onsubmit="handleLogin(event)">
-          <!-- Email Field -->
-          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
-            <span data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">Email address</span>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-md pointer-events-none" aria-hidden="true">mail</span>
-              <input id="email-input" type="email" required autocomplete="email" inputmode="email" value="adebayo.admin@lighthouseschools.ng" placeholder="name@lighthouseschools.ng" class="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface pl-3xl pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
-            </div>
-          </label>
-
-          <!-- Password Field -->
-          <div class="flex flex-col gap-xs">
-            <div class="flex items-center justify-between">
-              <label for="password-input" data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">Password</label>
-              <a href="../auth-forgot-password/ForgotPassword.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline min-h-[44px] inline-flex items-center">Forgot password?</a>
-            </div>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-md pointer-events-none" aria-hidden="true">lock</span>
-              <input id="password-input" type="password" required autocomplete="current-password" value="••••••••••••" placeholder="Enter your password" class="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface pl-3xl pr-3xl py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
-              <button type="button" aria-label="Toggle password visibility" onclick="togglePassword()" class="absolute right-xs w-[40px] h-[40px] flex items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container active:scale-[0.96] transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <span id="password-eye" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Role-Aware Redirect Preview -->
-          <div class="rounded-md bg-surface-dim border border-outline-variant p-md flex items-center justify-between gap-sm">
-            <div class="flex items-center gap-sm">
-              <span class="material-symbols-outlined text-secondary text-[18px]" aria-hidden="true">badge</span>
-              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Role-based redirect:</span>
-            </div>
-            <select id="role-select" aria-label="Preview role redirect" onchange="updateRoleEmail()" class="min-h-[44px] rounded-md border border-outline-variant bg-surface px-sm py-xs font-label text-label-md text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              <option value="admin">Admin Dashboard</option>
-              <option value="teacher">Teacher Portal</option>
-              <option value="parent">Parent Portal</option>
-              <option value="student">Student Portal</option>
-            </select>
-          </div>
-
-          <!-- Primary Submit Button -->
-          <button id="login-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-            <span id="login-spinner" hidden class="material-symbols-outlined text-[20px] animate-spin" aria-hidden="true">progress_activity</span>
-            <span id="login-btn-text" data-design-text-token="label-lg">Sign in to Lighthouse</span>
-          </button>
-        </form>
-
-        <!-- State Demo Controls -->
-        <div class="mt-xl pt-lg border-t border-outline-variant flex flex-wrap items-center justify-between gap-sm">
-          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Preview states:</span>
-          <div class="flex items-center gap-sm">
-            <button type="button" onclick="toggleErrorState()" class="min-h-[44px] px-md py-xs rounded-md border border-outline-variant text-label-md font-label text-secondary hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">Toggle Error</button>
-            <button type="button" onclick="toggleLoadingState()" class="min-h-[44px] px-md py-xs rounded-md border border-outline-variant text-label-md font-label text-secondary hover:bg-surface-container active:scale-[0.98] transition-transform duration-state-change">Toggle Loading</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Trust Footer -->
-    <footer class="w-full max-w-[440px] mx-auto pb-md text-center">
-      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">
-        Protected by 256-bit SSL • Low-data mode active
-      </p>
-    </footer>
-  </div>
-
-  <script>
-    function togglePassword() {
-      const input = document.getElementById('password-input');
-      const eye = document.getElementById('password-eye');
-      if (input.type === 'password') {
-        input.type = 'text';
-        eye.textContent = 'visibility_off';
-      } else {
-        input.type = 'password';
-        eye.textContent = 'visibility';
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Lighthouse Schools</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      /** @type {import('tailwindcss').Config} */
+      globalThis.tailwind = globalThis.tailwind || {};
+      globalThis.tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              navy: "#0F2A43",
+              "on-navy": "#FFFFFF",
+              emerald: "#0E7C5A",
+              "on-emerald": "#FFFFFF",
+              amber: "#F2A93B",
+              "on-amber": "#2A1800",
+              "off-white": "#F7F9FB",
+              "slate-body": "#1E293B",
+              "slate-muted": "#64748B",
+              primary: "#0E7C5A",
+              "on-primary": "#FFFFFF",
+              "primary-container": "#D9F5EC",
+              "on-primary-container": "#002115",
+              secondary: "#0F2A43",
+              "on-secondary": "#FFFFFF",
+              "secondary-container": "#D0E4FF",
+              "on-secondary-container": "#001D35",
+              warning: "#F2A93B",
+              "on-warning": "#2A1800",
+              "warning-container": "#FFEEDD",
+              "on-warning-container": "#452B00",
+              error: "#DC2626",
+              "on-error": "#FFFFFF",
+              "error-container": "#FFEDEA",
+              "on-error-container": "#410002",
+              surface: "#FFFFFF",
+              "on-surface": "#1E293B",
+              "surface-dim": "#F7F9FB",
+              "surface-container": "#EEF1F8",
+              "on-surface-variant": "#64748B",
+              outline: "#C3C6CE",
+              "outline-variant": "#E0E2EA",
+            },
+            borderRadius: {
+              sm: "4px",
+              md: "6px",
+              DEFAULT: "8px",
+              lg: "10px",
+              xl: "12px",
+              "2xl": "16px",
+              full: "9999px",
+            },
+            spacing: {
+              xs: "4px",
+              sm: "8px",
+              md: "12px",
+              lg: "16px",
+              xl: "20px",
+              "2xl": "24px",
+              "3xl": "32px",
+              section: "40px",
+            },
+            fontFamily: {
+              display: ['"Sora"', "sans-serif"],
+              headline: ['"Sora"', "sans-serif"],
+              title: ['"Inter"', "sans-serif"],
+              body: ['"Inter"', "sans-serif"],
+              label: ['"Inter"', "sans-serif"],
+            },
+            fontSize: {
+              "display-lg": [
+                "36px",
+                {
+                  lineHeight: "44px",
+                  letterSpacing: "-0.5px",
+                  fontWeight: "700",
+                },
+              ],
+              "display-lg-mobile": [
+                "28px",
+                {
+                  lineHeight: "36px",
+                  letterSpacing: "-0.25px",
+                  fontWeight: "700",
+                },
+              ],
+              "headline-lg": [
+                "28px",
+                {
+                  lineHeight: "36px",
+                  letterSpacing: "-0.25px",
+                  fontWeight: "700",
+                },
+              ],
+              "headline-md": [
+                "22px",
+                {
+                  lineHeight: "28px",
+                  letterSpacing: "-0.15px",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-sm": [
+                "18px",
+                { lineHeight: "24px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "title-lg": [
+                "16px",
+                { lineHeight: "22px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "title-md": [
+                "15px",
+                { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "body-lg": [
+                "15px",
+                { lineHeight: "22px", letterSpacing: "0px", fontWeight: "400" },
+              ],
+              "body-md": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0px", fontWeight: "400" },
+              ],
+              "label-lg": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0px", fontWeight: "500" },
+              ],
+              "label-md": [
+                "12px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.1px",
+                  fontWeight: "500",
+                },
+              ],
+              "label-sm": [
+                "12px",
+                {
+                  lineHeight: "14px",
+                  letterSpacing: "0.2px",
+                  fontWeight: "600",
+                },
+              ],
+            },
+            transitionDuration: {
+              "state-change": "120ms",
+              "surface-enter": "200ms",
+              "surface-exit": "150ms",
+            },
+            transitionDelay: {
+              "state-change": "0ms",
+              "surface-enter": "0ms",
+              "surface-exit": "0ms",
+            },
+            transitionTimingFunction: {
+              "state-change": "ease-out",
+              "surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
+              "surface-exit": "cubic-bezier(0.3, 0, 1, 1)",
+            },
+          },
+        },
+      };
+      if (typeof module !== "undefined")
+        module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+      rel="stylesheet"
+    />
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
       }
-    }
-    function updateRoleEmail() {
-      const role = document.getElementById('role-select').value;
-      const email = document.getElementById('email-input');
-      const map = {
-        admin: 'adebayo.admin@lighthouseschools.ng',
-        teacher: 'ngozi.okafor@lighthouseschools.ng',
-        parent: 'tunde.balogun@parent.ng',
-        student: 'chinedu.jss2@lighthouseschools.ng'
-      };
-      email.value = map[role];
-    }
-    function toggleErrorState() {
-      const banner = document.getElementById('login-error-banner');
-      banner.hidden = !banner.hidden;
-    }
-    function toggleLoadingState() {
-      const spinner = document.getElementById('login-spinner');
-      const text = document.getElementById('login-btn-text');
-      const btn = document.getElementById('login-submit-btn');
-      const isLoading = !spinner.hidden;
-      spinner.hidden = isLoading;
-      btn.disabled = !isLoading;
-      text.textContent = isLoading ? 'Sign in to Lighthouse' : 'Signing in…';
-    }
-    function handleLogin(e) {
-      e.preventDefault();
-      document.getElementById('login-error-banner').hidden = true;
-      toggleLoadingState();
-      const role = document.getElementById('role-select').value;
-      const routes = {
-        admin: '../admin-dashboard/AdminDashboard.html',
-        teacher: '../teacher-dashboard/TeacherDashboard.html',
-        parent: '../parent-dashboard/ParentDashboard.html',
-        student: '../student-dashboard/StudentDashboard.html'
-      };
-      setTimeout(() => {
-        window.location.href = routes[role] || routes.admin;
-      }, 650);
-    }
-  </script>
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body class="bg-surface-dim text-on-surface font-body antialiased">
+    <div
+      class="min-h-[884px] flex flex-col lg:grid lg:grid-cols-12"
+      data-stitch-vh="min-h-[884px]===min-h-screen"
+    >
+      <!-- Left Brand & Trust Panel (Desktop) / Compact Brand Header (Mobile) -->
+      <aside
+        class="lg:col-span-5 bg-secondary text-on-secondary px-lg py-lg lg:px-2xl lg:py-2xl flex flex-col justify-between"
+      >
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <div
+              class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0"
+            >
+              <span
+                class="material-symbols-outlined text-[22px]"
+                aria-hidden="true"
+                >school</span
+              >
+            </div>
+            <div>
+              <p
+                data-design-text-token="title-lg"
+                class="font-headline text-title-lg text-on-secondary"
+              >
+                Lighthouse Schools
+              </p>
+              <p
+                data-design-text-token="label-md"
+                class="font-label text-label-md text-secondary-container"
+              >
+                Victoria Island, Lagos
+              </p>
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface/10 text-on-secondary font-label text-label-sm"
+          >
+            <span
+              class="w-2 h-2 rounded-full bg-warning"
+              aria-hidden="true"
+            ></span>
+            <span>Term 2</span>
+          </span>
+        </div>
 
+        <!-- Desktop Editorial Value Props -->
+        <div
+          class="hidden lg:flex flex-col gap-xl my-auto py-2xl max-w-[400px]"
+        >
+          <div>
+            <p
+              data-design-text-token="label-md"
+              class="font-label text-label-md text-warning uppercase tracking-wider mb-sm"
+            >
+              School Portal
+            </p>
+            <h2
+              data-design-text-token="headline-lg"
+              class="font-headline text-headline-lg text-on-secondary text-balance"
+            >
+              One calm workspace for every school day.
+            </h2>
+            <p
+              data-design-text-token="body-md"
+              class="font-body text-body-md text-secondary-container mt-md text-pretty"
+            >
+              Built for Lighthouse parents, students, teachers, and
+              administrators—fast even on low-data connections.
+            </p>
+          </div>
 
-</body></html>
+          <ul class="flex flex-col gap-md">
+            <li class="flex items-start gap-md">
+              <div
+                class="w-9 h-9 rounded-lg bg-surface/10 text-on-secondary flex items-center justify-center shrink-0"
+              >
+                <span
+                  class="material-symbols-outlined text-[18px]"
+                  aria-hidden="true"
+                  >fact_check</span
+                >
+              </div>
+              <div>
+                <p
+                  data-design-text-token="label-lg"
+                  class="font-label text-label-lg text-on-secondary"
+                >
+                  Live Attendance &amp; Timetables
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="font-body text-body-md text-secondary-container"
+                >
+                  Instant roll-call updates and daily class schedules.
+                </p>
+              </div>
+            </li>
+            <li class="flex items-start gap-md">
+              <div
+                class="w-9 h-9 rounded-lg bg-surface/10 text-on-secondary flex items-center justify-center shrink-0"
+              >
+                <span
+                  class="material-symbols-outlined text-[18px]"
+                  aria-hidden="true"
+                  >verified</span
+                >
+              </div>
+              <div>
+                <p
+                  data-design-text-token="label-lg"
+                  class="font-label text-label-lg text-on-secondary"
+                >
+                  Verified Term Report Cards
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="font-body text-body-md text-secondary-container"
+                >
+                  Private academic records and downloadable PDF results.
+                </p>
+              </div>
+            </li>
+            <li class="flex items-start gap-md">
+              <div
+                class="w-9 h-9 rounded-lg bg-surface/10 text-on-secondary flex items-center justify-center shrink-0"
+              >
+                <span
+                  class="material-symbols-outlined text-[18px]"
+                  aria-hidden="true"
+                  >payments</span
+                >
+              </div>
+              <div>
+                <p
+                  data-design-text-token="label-lg"
+                  class="font-label text-label-lg text-on-secondary"
+                >
+                  Direct Paystack Fee Settlement
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="font-body text-body-md text-secondary-container"
+                >
+                  Instant Naira receipts and clear invoice history.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Desktop Trust Note -->
+        <p
+          data-design-text-token="label-md"
+          class="hidden lg:block font-label text-label-md text-secondary-container"
+        >
+          256-bit SSL encrypted • Lagos Academic Portal
+        </p>
+      </aside>
+
+      <!-- Right Sign-In Workspace -->
+      <main
+        class="flex-1 lg:col-span-7 flex flex-col justify-between px-lg py-xl lg:px-2xl lg:py-2xl"
+      >
+        <div class="w-full max-w-[400px] mx-auto my-auto animate-surface-enter">
+          <!-- Form Header -->
+          <header class="mb-xl">
+            <div
+              class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm mb-md"
+            >
+              <span
+                class="material-symbols-outlined text-[14px]"
+                aria-hidden="true"
+                >verified_user</span
+              >
+              <span>Secure Portal Access</span>
+            </div>
+            <h1
+              data-design-text-token="headline-lg"
+              class="font-headline text-headline-lg text-secondary text-balance"
+            >
+              Welcome back
+            </h1>
+            <p
+              data-design-text-token="body-md"
+              class="font-body text-body-md text-on-surface-variant mt-xs text-pretty"
+            >
+              Sign in with your Lighthouse email to open your dashboard.
+            </p>
+          </header>
+
+          <!-- Error Alert Banner -->
+          <div
+            id="login-error-banner"
+            hidden
+            role="alert"
+            class="mb-lg rounded-xl bg-error-container border border-error p-md flex items-start gap-sm animate-surface-enter"
+          >
+            <span
+              class="material-symbols-outlined text-on-error-container text-[20px] shrink-0"
+              aria-hidden="true"
+              >error</span
+            >
+            <div class="flex-1">
+              <p
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-on-error-container"
+              >
+                Incorrect email or password
+              </p>
+              <p
+                data-design-text-token="body-md"
+                class="font-body text-body-md text-on-error-container mt-xs"
+              >
+                Check your credentials and try again, or reset your password
+                below.
+              </p>
+            </div>
+          </div>
+
+          <!-- Elevated Form Surface -->
+          <section
+            class="bg-surface rounded-xl border border-outline-variant p-xl shadow-sm"
+          >
+            <form
+              id="login-form"
+              class="flex flex-col gap-lg"
+              onsubmit="handleLogin(event)"
+            >
+              <!-- Email Field -->
+              <label
+                data-component-id="input-field-icon"
+                data-component-type="input-field"
+                data-component-variant="with-icon"
+                class="flex flex-col gap-xs"
+              >
+                <span
+                  data-design-text-token="label-lg"
+                  class="font-label text-label-lg text-secondary"
+                  >Email address</span
+                >
+                <div class="relative flex items-center">
+                  <span
+                    class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-md pointer-events-none"
+                    aria-hidden="true"
+                    >mail</span
+                  >
+                  <input
+                    id="email-input"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    inputmode="email"
+                    value="adebayo.admin@lighthouseschools.ng"
+                    placeholder="name@lighthouseschools.ng"
+                    class="min-h-[48px] w-full rounded-lg border border-outline-variant bg-surface-dim pl-3xl pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                  />
+                </div>
+              </label>
+
+              <!-- Password Field -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <label
+                    for="password-input"
+                    data-design-text-token="label-lg"
+                    class="font-label text-label-lg text-secondary"
+                    >Password</label
+                  >
+                  <a
+                    href="../auth-forgot-password/ForgotPassword.html"
+                    data-design-text-token="label-md"
+                    class="font-label text-label-md text-primary hover:underline min-h-[44px] inline-flex items-center"
+                    >Forgot password?</a
+                  >
+                </div>
+                <div class="relative flex items-center">
+                  <span
+                    class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-md pointer-events-none"
+                    aria-hidden="true"
+                    >lock</span
+                  >
+                  <input
+                    id="password-input"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    value="••••••••••••"
+                    placeholder="Enter your password"
+                    class="min-h-[48px] w-full rounded-lg border border-outline-variant bg-surface-dim pl-3xl pr-3xl py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Toggle password visibility"
+                    onclick="togglePassword()"
+                    class="absolute right-xs w-10 h-10 flex items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container active:scale-[0.96] transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <span
+                      id="password-eye"
+                      class="material-symbols-outlined text-[20px]"
+                      aria-hidden="true"
+                      >visibility</span
+                    >
+                  </button>
+                </div>
+              </div>
+
+              <!-- Keep Me Signed In -->
+              <label
+                class="inline-flex items-center gap-sm min-h-[44px] cursor-pointer select-none"
+              >
+                <input
+                  id="remember-me"
+                  type="checkbox"
+                  checked
+                  class="w-4 h-4 rounded border-outline-variant text-primary focus:ring-2 focus:ring-primary/20"
+                />
+                <span
+                  data-design-text-token="body-md"
+                  class="font-body text-body-md text-on-surface-variant"
+                  >Keep me signed in on this device</span
+                >
+              </label>
+
+              <!-- Primary Submit Button -->
+              <button
+                id="login-submit-btn"
+                data-component-id="button-primary"
+                data-component-type="button"
+                data-component-variant="primary"
+                type="submit"
+                class="w-full inline-flex items-center justify-center gap-sm min-h-[48px] px-xl py-md rounded-lg bg-primary text-on-primary font-label text-label-lg hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                <span
+                  id="login-spinner"
+                  hidden
+                  class="material-symbols-outlined text-[20px] animate-spin"
+                  aria-hidden="true"
+                  >progress_activity</span
+                >
+                <span id="login-btn-text" data-design-text-token="label-lg"
+                  >Sign in to Lighthouse</span
+                >
+                <span
+                  id="login-arrow"
+                  class="material-symbols-outlined text-[18px]"
+                  aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </button>
+            </form>
+          </section>
+
+          <!-- Help Link -->
+          <p
+            data-design-text-token="body-md"
+            class="font-body text-body-md text-on-surface-variant text-center mt-lg"
+          >
+            Trouble signing in?
+            <a
+              href="../auth-forgot-password/ForgotPassword.html"
+              class="font-label text-primary hover:underline"
+              >Reset access</a
+            >
+          </p>
+        </div>
+
+        <!-- Mobile Trust Footer -->
+        <footer
+          class="w-full max-w-[400px] mx-auto pt-lg text-center lg:hidden"
+        >
+          <p
+            data-design-text-token="label-md"
+            class="font-label text-label-md text-on-surface-variant"
+          >
+            Protected by 256-bit SSL • Low-data mode active
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      function togglePassword() {
+        const input = document.getElementById("password-input");
+        const eye = document.getElementById("password-eye");
+        if (input.type === "password") {
+          input.type = "text";
+          eye.textContent = "visibility_off";
+        } else {
+          input.type = "password";
+          eye.textContent = "visibility";
+        }
+      }
+      function setLoadingState(loading) {
+        const spinner = document.getElementById("login-spinner");
+        const arrow = document.getElementById("login-arrow");
+        const text = document.getElementById("login-btn-text");
+        const btn = document.getElementById("login-submit-btn");
+        spinner.hidden = !loading;
+        arrow.hidden = loading;
+        btn.disabled = loading;
+        text.textContent = loading ? "Signing in…" : "Sign in to Lighthouse";
+      }
+      function inferRoleFromEmail(email) {
+        const normalized = (email || "").trim().toLowerCase();
+        if (normalized.includes("teacher") || normalized.includes("okafor"))
+          return "teacher";
+        if (normalized.includes("parent") || normalized.includes("balogun"))
+          return "parent";
+        if (
+          normalized.includes("student") ||
+          normalized.includes("jss") ||
+          normalized.includes("sss")
+        )
+          return "student";
+        return "admin";
+      }
+      function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById("email-input").value.trim();
+        const password = document.getElementById("password-input").value;
+        const banner = document.getElementById("login-error-banner");
+        if (!email || !email.includes("@") || password.length < 4) {
+          banner.hidden = false;
+          return;
+        }
+        banner.hidden = true;
+        setLoadingState(true);
+        const role = inferRoleFromEmail(email);
+        const routes = {
+          admin: "../admin-dashboard/AdminDashboard.html",
+          teacher: "../teacher-dashboard/TeacherDashboard.html",
+          parent: "../parent-dashboard/ParentDashboard.html",
+          student: "../student-dashboard/StudentDashboard.html",
+        };
+        setTimeout(() => {
+          window.location.href = routes[role] || routes.admin;
+        }, 650);
+      }
+    </script>
+  </body>
+</html>
