@@ -28,3 +28,16 @@ yarn-error.log*
 .idea/
 .DS_Store
 *.swp
+
+# Python / Django / backend
+__pycache__/
+*.py[cod]
+*.class
+.venv/
+venv/
+services/api/.env
+services/api/db.sqlite3
+services/api/media/
+services/api/staticfiles/
+celerybeat-schedule*
+*.sqlite3
