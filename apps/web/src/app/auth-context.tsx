@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { loginRequest } from "@/api/auth";
+import { initialsOf } from "@/lib/utils";
 import {
   clearAuthTokens,
   getAccessToken,
@@ -30,6 +31,51 @@ export function homePathForRole(role: Role | null | undefined): string {
 }
 
 const VALID_ROLES: Role[] = ["admin", "teacher", "parent", "student"];
+
+function roleLabel(role: string): string {
+  return role.charAt(0).toUpperCase() + role.slice(1);
+}
+
+/** Maps the Django user payload (snake_case, role-specific fields) to AuthUser. */
+function mapBackendUser(backend: any): AuthUser {
+  const role: Role =
+    backend && ["admin", "teacher", "parent", "student"].includes(backend.role)
+      ? backend.role
+      : "student";
+  const name = backend.full_name || `${backend.first_name ?? ""} ${backend.last_name ?? ""}`.trim() || backend.email;
+  let subtitle = roleLabel(role);
+  let teacherId: string | undefined;
+  let studentId: string | undefined;
+  let childIds: string[] | undefined;
+
+  if (role === "teacher") {
+    teacherId = backend.teacher_id != null ? String(backend.teacher_id) : undefined;
+    const classTeacher = Array.isArray(backend.class_teacher_of) && backend.class_teacher_of[0]
+      ? backend.class_teacher_of[0].name
+      : null;
+    const subjects = Array.isArray(backend.subjects) ? backend.subjects.map((s: any) => s.name).join(", ") : "";
+    subtitle = classTeacher ? `Class Teacher • ${classTeacher}` : subjects ? `Teacher • ${subjects}` : `Teacher`;
+  } else if (role === "parent") {
+    childIds = Array.isArray(backend.child_ids) ? backend.child_ids.map(String) : undefined;
+    subtitle = childIds ? `Parent • ${childIds.length} children` : "Parent";
+  } else if (role === "student") {
+    studentId = backend.student_id != null ? String(backend.student_id) : undefined;
+    subtitle = backend.admission_no ? `Student • ${backend.admission_no}` : "Student";
+  }
+
+  return {
+    id: String(backend.id ?? ""),
+    name,
+    email: backend.email ?? "",
+    role,
+    roleLabel: roleLabel(role),
+    initials: initialsOf(name),
+    subtitle,
+    ...(teacherId ? { teacherId } : {}),
+    ...(studentId ? { studentId } : {}),
+    ...(childIds ? { childIds } : {}),
+  };
+}
 
 function readStoredUser(): AuthUser | null {
   const token = getAccessToken();
@@ -77,11 +123,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const response = await loginRequest({ email, password });
+    const user = mapBackendUser(response.user);
     setAuthTokens({ access: response.access, refresh: response.refresh });
-    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(response.user));
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
     setToken(response.access);
-    setUser(response.user);
-    return response.user;
+    setUser(user);
+    return user;
   }, []);
 
   // When a refresh attempt fails inside `client.ts`, clear the session.

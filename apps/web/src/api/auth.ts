@@ -1,4 +1,3 @@
-import type { AuthUser } from "@/types";
 import { mockLogin, mockRequestPasswordReset, mockResetPassword } from "@/lib/mock";
 import api from "./client";
 
@@ -10,7 +9,8 @@ export interface LoginPayload {
 export interface LoginResponse {
   access: string;
   refresh: string;
-  user: AuthUser;
+  /** Raw backend user shape (snake_case). Transformed to AuthUser in auth-context. */
+  user: unknown;
 }
 
 export interface ResetPasswordPayload {
@@ -20,10 +20,10 @@ export interface ResetPasswordPayload {
 }
 
 /**
- * Mock mode is ON by default so the frontend-only build works without Django.
- * Set VITE_USE_MOCK_AUTH=false in .env once services/api is running.
+ * Real API transport by default (@/api/client). Set VITE_USE_MOCK_AUTH=true
+ * to fall back to the in-memory mock layer (offline/review only).
  */
-const USE_MOCK_AUTH = import.meta.env.VITE_USE_MOCK_AUTH !== "false";
+const USE_MOCK_AUTH = import.meta.env.VITE_USE_MOCK_AUTH === "true";
 
 /**
  * POST /api/v1/auth/login
