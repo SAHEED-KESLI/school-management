@@ -56,7 +56,7 @@ export default function TeacherGradesPage() {
   useEffect(() => {
     if (!sheetQuery.data) return;
     setRows(sheetQuery.data.rows.map((row) => ({ ...row })));
-    setSheetStatus(sheetQuery.data.status);
+    setSheetStatus(sheetQuery.data.status as GradeSheetStatus);
     setDirty(false);
   }, [sheetQuery.data]);
 
@@ -76,7 +76,7 @@ export default function TeacherGradesPage() {
         variables.status,
       ),
     onSuccess: (result, variables) => {
-      setSheetStatus(result.status);
+      setSheetStatus(result.status as GradeSheetStatus);
       setDirty(false);
       if (variables.status === "Submitted") {
         toast({
