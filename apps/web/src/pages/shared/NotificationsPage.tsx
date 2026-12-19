@@ -72,7 +72,7 @@ export default function NotificationsPage() {
     return (
       <ul className="space-y-2.5">
         {items.map((item) => {
-          const meta = kindMeta[item.kind];
+          const meta = kindMeta[item.kind] ?? { icon: BellOff, tile: "bg-muted text-muted-foreground" };
           const Icon = meta.icon;
           return (
             <li key={item.id}>

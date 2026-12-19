@@ -15,6 +15,19 @@ import type {
   Period,
   SubjectResult,
 } from "@/types";
+import type {
+  InviteResponse,
+  InvitationItem,
+  RevokeInvitationResponse,
+  ApprovalRequestItem,
+  ApproveRequestPayload,
+  ApproveRequestResponse,
+  RejectRequestPayload,
+  RejectRequestResponse,
+  School,
+  CreateSchoolPayload,
+  CreateSchoolResponse,
+} from "@/api/auth";
 
 export type Role = "admin" | "teacher" | "parent" | "student";
 export type GradeSheetStatus = "Draft" | "Submitted" | "Published" | "Locked";
@@ -251,6 +264,167 @@ export async function mockResetPassword(payload: {
     throw new Error("Password must be at least 8 characters long.");
   }
   return { reset: true };
+}
+
+export async function mockRegister(payload: {
+  fullName: string;
+  email: string;
+  password: string;
+  role: "parent" | "student";
+}): Promise<{ access: string; refresh: string; user: any }> {
+  await delay(650);
+  return {
+    access: `mock-access-${payload.role}-${Date.now()}`,
+    refresh: `mock-refresh-${payload.role}-${Date.now()}`,
+    user: {
+      id: `u-${payload.role}-${Date.now()}`,
+      name: payload.fullName.trim(),
+      email: payload.email.trim().toLowerCase(),
+      role: payload.role,
+      roleLabel: payload.role.charAt(0).toUpperCase() + payload.role.slice(1),
+      initials: payload.fullName.trim().slice(0, 2).toUpperCase(),
+      subtitle: `${payload.role.charAt(0).toUpperCase() + payload.role.slice(1)} account`,
+      status: "pending",
+    },
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Mock: Invitations                                                          */
+/* -------------------------------------------------------------------------- */
+
+export async function mockInvite(payload: {
+  email: string;
+  role: "teacher" | "parent" | "student";
+  schoolId: string;
+}): Promise<InviteResponse> {
+  await delay(650);
+  const token = `inv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return {
+    id: `inv-${Date.now()}`,
+    email: payload.email.trim().toLowerCase(),
+    role: payload.role,
+    schoolId: payload.schoolId,
+    status: "pending",
+    token,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+  };
+}
+
+export async function mockListInvitations(schoolId?: string): Promise<InvitationItem[]> {
+  await delay(400);
+  const now = Date.now();
+  const items: InvitationItem[] = [
+    {
+      id: "inv-001",
+      email: "adebayo.teacher@lighthouse.ng",
+      role: "teacher",
+      schoolId: schoolId || "sch-1",
+      status: "pending",
+      createdAt: new Date(now - 2 * 86400000).toISOString(),
+      acceptedAt: null,
+    },
+    {
+      id: "inv-002",
+      email: "folake.parent@lighthouse.ng",
+      role: "parent",
+      schoolId: schoolId || "sch-1",
+      status: "accepted",
+      createdAt: new Date(now - 5 * 86400000).toISOString(),
+      acceptedAt: new Date(now - 4 * 86400000).toISOString(),
+    },
+  ];
+  return schoolId ? items.filter((i) => i.schoolId === schoolId) : items;
+}
+
+export async function mockRevokeInvitation(id: string): Promise<RevokeInvitationResponse> {
+  await delay(400);
+  return { revoked: true };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Mock: Approvals                                                            */
+/* -------------------------------------------------------------------------- */
+
+export async function mockListApprovalRequests(schoolId?: string): Promise<ApprovalRequestItem[]> {
+  await delay(400);
+  const items: ApprovalRequestItem[] = [
+    {
+      id: "apr-001",
+      fullName: "Chidi Nwosu",
+      email: "chidi.parent@lighthouse.ng",
+      role: "parent",
+      schoolId: schoolId || "sch-1",
+      schoolName: "Lighthouse Schools — Victoria Island",
+      status: "pending",
+      requestedAt: new Date(Date.now() - 86400000).toISOString(),
+    },
+    {
+      id: "apr-002",
+      fullName: "Zainab Student",
+      email: "zainab.student@lighthouse.ng",
+      role: "student",
+      schoolId: schoolId || "sch-1",
+      schoolName: "Lighthouse Schools — Victoria Island",
+      status: "pending",
+      requestedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+    },
+  ];
+  return schoolId ? items.filter((i) => i.schoolId === schoolId) : items;
+}
+
+export async function mockApproveRequest(
+  id: string,
+  payload: ApproveRequestPayload,
+): Promise<ApproveRequestResponse> {
+  await delay(650);
+  return { id, status: "active" };
+}
+
+export async function mockRejectRequest(
+  id: string,
+  payload: RejectRequestPayload,
+): Promise<RejectRequestResponse> {
+  await delay(650);
+  return { id, status: "rejected" };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Mock: Schools                                                              */
+/* -------------------------------------------------------------------------- */
+
+export async function mockListSchools(): Promise<School[]> {
+  await delay(400);
+  return [
+    {
+      id: "sch-1",
+      name: "Lighthouse Schools — Victoria Island",
+      location: "Victoria Island, Lagos",
+      status: "active",
+      adminCount: 2,
+      createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+    },
+    {
+      id: "sch-2",
+      name: "Lighthouse Schools — Ikeja",
+      location: "Ikeja, Lagos",
+      status: "active",
+      adminCount: 1,
+      createdAt: new Date(Date.now() - 15 * 86400000).toISOString(),
+    },
+  ];
+}
+
+export async function mockCreateSchool(payload: CreateSchoolPayload): Promise<CreateSchoolResponse> {
+  await delay(650);
+  return {
+    id: `sch-${Date.now()}`,
+    name: payload.name.trim(),
+    location: payload.location.trim(),
+    status: "active",
+    adminCount: 0,
+    createdAt: new Date().toISOString(),
+  };
 }
 
 /* -------------------------------------------------------------------------- */

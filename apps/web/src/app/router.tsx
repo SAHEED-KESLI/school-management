@@ -8,6 +8,11 @@ import { MobileLayout } from "@/components/layout/MobileLayout";
 
 import LoginPage from "@/pages/auth/LoginPage";
 import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
+import SignupPage from "@/pages/auth/SignupPage";
+import EnrollPage from "@/pages/auth/EnrollPage";
+import RequestSubmittedPage from "@/pages/auth/RequestSubmittedPage";
+import InviteAcceptancePage from "@/pages/auth/InviteAcceptancePage";
+import PendingAccountPage from "@/pages/auth/PendingAccountPage";
 import NotFoundPage from "@/pages/shared/NotFoundPage";
 import AccessDeniedPage from "@/pages/shared/AccessDeniedPage";
 import NotificationsPage from "@/pages/shared/NotificationsPage";
@@ -18,6 +23,9 @@ import AdminTeachersPage from "@/pages/admin/AdminTeachersPage";
 import AdminFeesPage from "@/pages/admin/AdminFeesPage";
 import AdminResultsPage from "@/pages/admin/AdminResultsPage";
 import AdminAnnouncementsPage from "@/pages/admin/AdminAnnouncementsPage";
+import InvitationManagementPage from "@/pages/admin/InvitationManagementPage";
+import PendingApprovalsPage from "@/pages/admin/PendingApprovalsPage";
+import SchoolManagementPage from "@/pages/admin/SchoolManagementPage";
 
 import TeacherDashboardPage from "@/pages/teacher/TeacherDashboardPage";
 import TeacherAttendancePage from "@/pages/teacher/TeacherAttendancePage";
@@ -32,15 +40,17 @@ import StudentDashboardPage from "@/pages/student/StudentDashboardPage";
 import StudentAcademicsPage from "@/pages/student/StudentAcademicsPage";
 
 function HomeRedirect() {
-  const { user, token } = useAuth();
+  const { user, token, status } = useAuth();
   if (!token || !user) return <Navigate to="/login" replace />;
+  if (status === "pending") return <Navigate to="/pending-account" replace />;
   return <Navigate to={homePathForRole(user.role)} replace />;
 }
 
 /** Notifications are shared by every role and render inside that role's shell. */
 function RoleLayout() {
   const { role } = useAuth();
-  return role === "admin" ? <AppLayout /> : <MobileLayout />;
+  if (role === "super_admin" || role === "school_admin" || role === "admin") return <AppLayout />;
+  return <MobileLayout />;
 }
 
 export function AppRoutes() {
@@ -51,8 +61,14 @@ export function AppRoutes() {
       {/* Public auth */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/enroll" element={<EnrollPage />} />
+        <Route path="/enroll/submitted" element={<RequestSubmittedPage />} />
+        <Route path="/invite/:token" element={<InviteAcceptancePage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       </Route>
+
+      <Route path="/pending-account" element={<PendingAccountPage />} />
 
       <Route path="/access-denied" element={<AccessDeniedPage />} />
 
@@ -67,11 +83,11 @@ export function AppRoutes() {
         <Route path="/notifications" element={<NotificationsPage />} />
       </Route>
 
-      {/* Admin */}
+      {/* Admin — Super Admin, School Admin, Admin */}
       <Route
         path="/admin"
         element={
-          <ProtectedRoute allowedRoles={["admin"]}>
+          <ProtectedRoute allowedRoles={["super_admin", "school_admin", "admin"]}>
             <AppLayout />
           </ProtectedRoute>
         }
@@ -85,6 +101,9 @@ export function AppRoutes() {
         <Route path="results" element={<AdminResultsPage />} />
         <Route path="timetable" element={<Navigate to="/admin/results" replace />} />
         <Route path="announcements" element={<AdminAnnouncementsPage />} />
+        <Route path="schools" element={<SchoolManagementPage />} />
+        <Route path="invitations" element={<InvitationManagementPage />} />
+        <Route path="approvals" element={<PendingApprovalsPage />} />
       </Route>
 
       {/* Teacher */}

@@ -22,13 +22,22 @@ export interface NavItem {
   action?: "logout";
 }
 
-export const adminNav: NavItem[] = [
-  { label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard },
+export const superAdminNav: NavItem[] = [
+  { label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard, end: true },
+  { label: "Schools", to: "/admin/schools", icon: LayoutDashboard },
+  { label: "Invitations", to: "/admin/invitations", icon: Users },
+  { label: "Approvals", to: "/admin/approvals", icon: ClipboardCheck },
+];
+
+export const schoolAdminNav: NavItem[] = [
+  { label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard, end: true },
   { label: "Students", to: "/admin/students", icon: Users },
   { label: "Teachers & Classes", to: "/admin/teachers", icon: GraduationCap },
   { label: "Fees & Paystack", to: "/admin/fees", icon: Wallet },
   { label: "Results & Timetable", to: "/admin/results", icon: ClipboardCheck },
   { label: "Announcements", to: "/admin/announcements", icon: Megaphone },
+  { label: "Invitations", to: "/admin/invitations", icon: Users },
+  { label: "Approvals", to: "/admin/approvals", icon: ClipboardCheck },
 ];
 
 export const adminBottomNav: NavItem[] = [
@@ -37,6 +46,21 @@ export const adminBottomNav: NavItem[] = [
   { label: "Fees", shortLabel: "Fees", to: "/admin/fees", icon: Wallet },
   { label: "Results", shortLabel: "Results", to: "/admin/results", icon: ClipboardCheck },
   { label: "Alerts", shortLabel: "Alerts", to: "/admin/announcements", icon: Megaphone },
+];
+
+export const superAdminBottomNav: NavItem[] = [
+  { label: "Home", shortLabel: "Home", to: "/admin/dashboard", icon: LayoutDashboard, end: true },
+  { label: "Schools", shortLabel: "Schools", to: "/admin/schools", icon: LayoutDashboard },
+  { label: "Invitations", shortLabel: "Invites", to: "/admin/invitations", icon: Users },
+  { label: "Approvals", shortLabel: "Approvals", to: "/admin/approvals", icon: ClipboardCheck },
+  { label: "Sign out", to: "#logout", icon: LogOut, action: "logout" },
+];
+
+export const schoolAdminBottomNav: NavItem[] = [
+  ...adminBottomNav,
+  { label: "Invitations", shortLabel: "Invites", to: "/admin/invitations", icon: Users },
+  { label: "Approvals", shortLabel: "Approvals", to: "/admin/approvals", icon: ClipboardCheck },
+  { label: "Sign out", to: "#logout", icon: LogOut, action: "logout" },
 ];
 
 export const teacherNav: NavItem[] = [
@@ -84,6 +108,8 @@ export const teacherBottomNav: NavItem[] = [
 ];
 
 export const roleMeta: Record<Role, { portalLabel: string; notificationsPath: string }> = {
+  super_admin: { portalLabel: "Super Admin Portal", notificationsPath: "/notifications" },
+  school_admin: { portalLabel: "School Admin Portal", notificationsPath: "/notifications" },
   admin: { portalLabel: "Admin Portal", notificationsPath: "/notifications" },
   teacher: { portalLabel: "Teacher Portal", notificationsPath: "/notifications" },
   parent: { portalLabel: "Parent Portal", notificationsPath: "/notifications" },
@@ -92,8 +118,11 @@ export const roleMeta: Record<Role, { portalLabel: string; notificationsPath: st
 
 export function sidebarNavForRole(role: Role): NavItem[] {
   switch (role) {
+    case "super_admin":
+      return superAdminNav;
+    case "school_admin":
     case "admin":
-      return adminNav;
+      return schoolAdminNav;
     case "teacher":
       return teacherNav;
     case "parent":
@@ -105,8 +134,11 @@ export function sidebarNavForRole(role: Role): NavItem[] {
 
 export function bottomNavForRole(role: Role): NavItem[] {
   switch (role) {
+    case "super_admin":
+      return superAdminBottomNav;
+    case "school_admin":
     case "admin":
-      return adminBottomNav;
+      return schoolAdminBottomNav;
     case "teacher":
       return teacherBottomNav;
     case "parent":
@@ -123,6 +155,9 @@ const PAGE_TITLES: { match: RegExp; title: string }[] = [
   { match: /^\/admin\/fees/, title: "Fees & Paystack" },
   { match: /^\/admin\/results/, title: "Results & Timetable" },
   { match: /^\/admin\/announcements/, title: "Announcements" },
+  { match: /^\/admin\/schools/, title: "Schools" },
+  { match: /^\/admin\/invitations/, title: "Invitations" },
+  { match: /^\/admin\/approvals/, title: "Approval Requests" },
   { match: /^\/teacher\/dashboard/, title: "Teacher Dashboard" },
   { match: /^\/teacher\/attendance/, title: "Attendance Entry" },
   { match: /^\/teacher\/grades/, title: "Grades Entry" },

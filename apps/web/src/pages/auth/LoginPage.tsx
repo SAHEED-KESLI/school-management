@@ -199,6 +199,12 @@ export default function LoginPage() {
             Reset access
           </Link>
         </p>
+        <p className="mt-2 text-center text-[13px] text-muted-foreground">
+          Don't have an account?{" "}
+          <Link to="/signup" className="font-semibold text-primary underline-offset-4 hover:underline">
+            Create account
+          </Link>
+        </p>
       </section>
 
       <section className="rounded-2xl border border-dashed border-border bg-white/70 p-4">

@@ -20,6 +20,8 @@ import type { AuthUser, Role } from "@/types";
 export const AUTH_USER_KEY = "lighthouse.user";
 
 export const ROLE_HOME: Record<Role, string> = {
+  super_admin: "/admin/schools",
+  school_admin: "/admin/dashboard",
   admin: "/admin/dashboard",
   teacher: "/teacher/dashboard",
   parent: "/parent/dashboard",
@@ -30,7 +32,7 @@ export function homePathForRole(role: Role | null | undefined): string {
   return role ? ROLE_HOME[role] : "/login";
 }
 
-const VALID_ROLES: Role[] = ["admin", "teacher", "parent", "student"];
+const VALID_ROLES: Role[] = ["super_admin", "school_admin", "admin", "teacher", "parent", "student"];
 
 function roleLabel(role: string): string {
   return role.charAt(0).toUpperCase() + role.slice(1);
@@ -39,7 +41,7 @@ function roleLabel(role: string): string {
 /** Maps the Django user payload (snake_case, role-specific fields) to AuthUser. */
 function mapBackendUser(backend: any): AuthUser {
   const role: Role =
-    backend && ["admin", "teacher", "parent", "student"].includes(backend.role)
+    backend && ["super_admin", "school_admin", "admin", "teacher", "parent", "student"].includes(backend.role)
       ? backend.role
       : "student";
   const name = backend.full_name || `${backend.first_name ?? ""} ${backend.last_name ?? ""}`.trim() || backend.email;
@@ -47,6 +49,7 @@ function mapBackendUser(backend: any): AuthUser {
   let teacherId: string | undefined;
   let studentId: string | undefined;
   let childIds: string[] | undefined;
+  let schoolId: string | undefined;
 
   if (role === "teacher") {
     teacherId = backend.teacher_id != null ? String(backend.teacher_id) : undefined;
@@ -61,6 +64,9 @@ function mapBackendUser(backend: any): AuthUser {
   } else if (role === "student") {
     studentId = backend.student_id != null ? String(backend.student_id) : undefined;
     subtitle = backend.admission_no ? `Student • ${backend.admission_no}` : "Student";
+  } else if (role === "school_admin" || role === "super_admin") {
+    schoolId = backend.school_id != null ? String(backend.school_id) : undefined;
+    subtitle = schoolId ? `${roleLabel(role)} • School ${schoolId}` : roleLabel(role);
   }
 
   return {
@@ -71,6 +77,8 @@ function mapBackendUser(backend: any): AuthUser {
     roleLabel: roleLabel(role),
     initials: initialsOf(name),
     subtitle,
+    status: backend.status === "pending" ? "pending" : "active",
+    ...(schoolId ? { schoolId } : {}),
     ...(teacherId ? { teacherId } : {}),
     ...(studentId ? { studentId } : {}),
     ...(childIds ? { childIds } : {}),

@@ -1,4 +1,4 @@
-export type Role = "admin" | "teacher" | "parent" | "student";
+export type Role = "super_admin" | "school_admin" | "admin" | "teacher" | "parent" | "student";
 
 export type AttendanceStatus = "Present" | "Absent" | "Late" | "Excused";
 
@@ -14,6 +14,10 @@ export interface AuthUser {
   roleLabel: string;
   initials: string;
   subtitle: string;
+  /** Account status: active or pending admin approval. */
+  status: "active" | "pending";
+  /** Bound school (admin/teacher/parent/student). */
+  schoolId?: string;
   /** Linked teacher record (teachers only) — used to retrieve own salary. */
   teacherId?: string;
   /** Linked student record (students only). */

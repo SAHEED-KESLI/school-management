@@ -4,17 +4,21 @@ import { X } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { BottomNav } from "./BottomNav";
-import { adminBottomNav, adminNav } from "./nav";
+import { sidebarNavForRole, bottomNavForRole } from "./nav";
+import { useAuth } from "@/app/auth-context";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 /** Admin shell: fixed navy sidebar on desktop, bottom nav on mobile. */
 export function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { role } = useAuth();
+  const sidebarItems = sidebarNavForRole(role);
+  const bottomItems = bottomNavForRole(role);
 
   return (
     <div className="min-h-dvh bg-background">
       <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex">
-        <Sidebar items={adminNav} />
+        <Sidebar items={sidebarItems} />
       </div>
 
       <div className="flex min-h-dvh flex-col lg:pl-60">
@@ -24,7 +28,7 @@ export function AppLayout() {
         </main>
       </div>
 
-      <BottomNav items={adminBottomNav} />
+      <BottomNav items={bottomItems} />
 
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent
@@ -42,7 +46,7 @@ export function AppLayout() {
           >
             <X className="size-5" />
           </button>
-          <Sidebar items={adminNav} className="w-full" onNavigate={() => setMobileMenuOpen(false)} />
+          <Sidebar items={sidebarItems} className="w-full" onNavigate={() => setMobileMenuOpen(false)} />
         </SheetContent>
       </Sheet>
     </div>

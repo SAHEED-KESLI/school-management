@@ -11,14 +11,19 @@ interface ProtectedRouteProps {
 /**
  * Route guard:
  *  - No token / no user  → /login (preserving the attempted location)
+ *  - Pending account     → /pending-account
  *  - Wrong role          → /access-denied
  */
 export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) {
-  const { user, token } = useAuth();
+  const { user, token, status } = useAuth();
   const location = useLocation();
 
   if (!token || !user) {
     return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
+  }
+
+  if (status === "pending") {
+    return <Navigate to="/pending-account" replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
