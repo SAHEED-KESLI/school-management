@@ -2,12 +2,18 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.shortcuts import redirect
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny
 
 from config.routing import api_route
 from config.views import health_check
+
+
+def root_redirect(request):
+    """Browse the API docs when visiting the bare root URL."""
+    return redirect("swagger-ui", permanent=False)
 
 from apps.users.urls import urlpatterns as users_urls
 from apps.students.urls import urlpatterns as students_urls
@@ -35,6 +41,7 @@ api_v1_patterns = [
 ]
 
 urlpatterns = [
+    path("", root_redirect, name="root"),
     path("admin/", admin.site.urls),
     # /health and /health/ (plus /api/v1/health[/]) all return the same envelope
     path("health", health_check, name="root-health"),
