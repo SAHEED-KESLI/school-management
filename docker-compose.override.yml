@@ -1,0 +1,13 @@
+# Local-only Docker Compose overrides (not committed for deploy).
+# The committed docker-compose.yml maps 5432:5432 for production deployment.
+# On this Windows machine port 5432 is occupied by an existing PostgreSQL 18
+# service I cannot stop without admin rights, so we map to 5433 locally.
+services:
+  db:
+    ports:
+      - "5433:5432"
+    container_name: lighthouse-db-local
+  redis:
+    ports:
+      - "6379:6379"
+    container_name: lighthouse-redis-local
