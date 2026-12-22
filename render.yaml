@@ -9,7 +9,7 @@
 # Create via Render Dashboard → New → Blueprint → select this repo.
 services:
   - type: web
-    name: lighthouse-schools-mvp-j5dp
+    name: lighthouse-schools-ng
     runtime: docker
     plan: free
     region: ohio
@@ -38,7 +38,7 @@ services:
       # Frontend is served from the same origin, so CORS is not strictly needed.
       # Update this if you rename the service.
       - key: CORS_ALLOWED_ORIGINS
-        value: "https://lighthouse-schools-mvp-j5dp.onrender.com"
+        value: "https://lighthouse-schools-ng.onrender.com"
 
       # MVP: run Celery tasks inline (no Redis broker / worker required).
       - key: CELERY_TASK_ALWAYS_EAGER
@@ -50,13 +50,15 @@ services:
       - key: DEFAULT_FROM_EMAIL
         value: "Lighthouse Schools <no-reply@lighthouse.ng>"
 
-      # Replace with real Paystack keys in the Render dashboard when ready.
+      # Paystack keys are secrets/managed values: supply them during Blueprint
+      # approve (manual-env-vars JSON) or in the Render dashboard — never
+      # commit them to this public repo.
       - key: PAYSTACK_SECRET_KEY
-        value: "sk_test_placeholder"
+        sync: false
       - key: PAYSTACK_PUBLIC_KEY
-        value: "pk_test_placeholder"
+        sync: false
       - key: PAYSTACK_CALLBACK_URL
-        value: "https://lighthouse-schools-mvp-j5dp.onrender.com/parent/fees"
+        value: "https://lighthouse-schools-ng.onrender.com/parent/fees"
 
       # Seed demo logins + sample data on boot (idempotent). Set to "false"
       # once you have your own data.
