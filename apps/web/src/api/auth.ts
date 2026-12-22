@@ -54,6 +54,8 @@ export interface InviteResponse {
   status: "pending";
   token: string;
   expiresAt: string;
+  inviteUrl?: string;
+  emailSent?: boolean;
 }
 
 /** GET /api/v1/admin/invitations — List invitations for a school. */
@@ -165,12 +167,74 @@ export async function registerRequest(payload: RegisterPayload): Promise<Registe
   return api.post<RegisterResponse>("/auth/register", payload, { skipAuth: true });
 }
 
-/** POST /api/v1/auth/invite */
+/** POST /api/v1/auth/enroll — Public self-enrollment request. */
+export interface EnrollPayload {
+  role: "parent" | "student";
+  schoolId: string;
+  email: string;
+}
+
+export interface EnrollResponse {
+  id: string;
+  status: "pending";
+}
+
+export async function enrollRequest(payload: EnrollPayload): Promise<EnrollResponse> {
+  if (USE_MOCK_AUTH) {
+    await new Promise((resolve) => setTimeout(resolve, 650));
+    return { id: `apr-${Date.now()}`, status: "pending" };
+  }
+  return api.post<EnrollResponse>("/auth/enroll", payload, { skipAuth: true });
+}
+
+/** GET /api/v1/schools — Public list of active schools (for /enroll). */
+export async function listPublicSchoolsRequest(): Promise<School[]> {
+  if (USE_MOCK_AUTH) {
+    return mockListSchools();
+  }
+  return api.get<School[]>("/schools", { skipAuth: true });
+}
+
+/** POST /api/v1/auth/invite — School Admin / Super Admin invites a user to a school. */
 export async function inviteRequest(payload: InvitePayload): Promise<InviteResponse> {
   if (USE_MOCK_AUTH) {
     return mockInvite(payload);
   }
-  return api.post<InviteResponse>("/auth/invite", payload, { skipAuth: true });
+  return api.post<InviteResponse>("/auth/invite", payload);
+}
+
+/** GET /api/v1/auth/invitations/:token — Public invitation lookup for accept page. */
+export interface InvitationPublic {
+  email: string;
+  role: string;
+  schoolId: string;
+  schoolName: string;
+  expiresAt: string;
+}
+
+export async function getInvitationRequest(token: string): Promise<InvitationPublic> {
+  if (USE_MOCK_AUTH) {
+    return {
+      email: "invited@lighthouse.ng",
+      role: "teacher",
+      schoolId: "sch-1",
+      schoolName: "Lighthouse Schools — Victoria Island",
+      expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+    };
+  }
+  return api.get<InvitationPublic>(`/auth/invitations/${encodeURIComponent(token)}`, { skipAuth: true });
+}
+
+/** POST /api/v1/auth/invitations/:token/accept — Set password and activate invite. */
+export async function acceptInvitationRequest(
+  token: string,
+  payload: { password: string },
+): Promise<{ accepted: boolean; email?: string; role?: string }> {
+  if (USE_MOCK_AUTH) {
+    await new Promise((resolve) => setTimeout(resolve, 650));
+    return { accepted: true, email: "invited@lighthouse.ng" };
+  }
+  return api.post(`/auth/invitations/${encodeURIComponent(token)}/accept`, payload, { skipAuth: true });
 }
 
 /** GET /api/v1/admin/invitations */
@@ -229,6 +293,22 @@ export async function createSchoolRequest(payload: CreateSchoolPayload): Promise
     return mockCreateSchool(payload);
   }
   return api.post<CreateSchoolResponse>("/admin/schools", payload);
+}
+
+/** DELETE /api/v1/admin/schools/:id — Deactivate a school. */
+export async function deactivateSchoolRequest(id: string): Promise<School> {
+  if (USE_MOCK_AUTH) {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return {
+      id,
+      name: "",
+      location: "",
+      status: "inactive",
+      adminCount: 0,
+      createdAt: new Date().toISOString(),
+    };
+  }
+  return api.delete<School>(`/admin/schools/${id}`);
 }
 
 /** POST /api/v1/auth/forgot-password */

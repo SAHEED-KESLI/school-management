@@ -24,7 +24,7 @@ from apps.classes.models import ClassSubjectAssignment, SchoolClass, Subject
 from apps.fees.models import FeeItem
 from apps.students.models import Student
 from apps.teachers.models import Teacher
-from apps.users.models import Parent, User
+from apps.users.models import Parent, School, User
 
 DEMO_PASSWORD = "password123"
 
@@ -135,7 +135,10 @@ STUDENTS = [
 class Command(BaseCommand):
     help = "Seed demo data for Lighthouse Schools (idempotent)."
 
-    def _upsert_user(self, *, email, role, first_name, last_name, phone="", is_staff=False, is_superuser=False):
+    def _upsert_user(
+        self, *, email, role, first_name, last_name, phone="", is_staff=False,
+        is_superuser=False, school=None,
+    ):
         user = User.objects.filter(email__iexact=email).first()
         if user is None:
             user = User(email=email.lower(), role=role, first_name=first_name, last_name=last_name)
@@ -147,12 +150,24 @@ class Command(BaseCommand):
         user.is_active = True
         user.is_staff = is_staff
         user.is_superuser = is_superuser
+        user.status = User.STATUS_ACTIVE
+        if school is not None:
+            user.school = school
         user.set_password(DEMO_PASSWORD)
         user.save()
         return user
 
     @transaction.atomic
     def handle(self, *args, **options):
+        # 0. Default school --------------------------------------------------
+        school, _created = School.objects.update_or_create(
+            name="Lighthouse Schools — Victoria Island",
+            defaults={
+                "location": "Victoria Island, Lagos",
+                "status": School.STATUS_ACTIVE,
+            },
+        )
+
         # 1. Demo logins -----------------------------------------------------
         admin_user = self._upsert_user(
             email="admin@lighthouse.ng",
@@ -162,6 +177,7 @@ class Command(BaseCommand):
             phone="+2348010000001",
             is_staff=True,
             is_superuser=True,
+            school=school,
         )
         teacher_user = self._upsert_user(
             email="teacher@lighthouse.ng",
@@ -169,6 +185,7 @@ class Command(BaseCommand):
             first_name="Ngozi",
             last_name="Okafor",
             phone="+2348010000002",
+            school=school,
         )
         parent_user = self._upsert_user(
             email="parent@lighthouse.ng",
@@ -176,6 +193,7 @@ class Command(BaseCommand):
             first_name="Tunde",
             last_name="Balogun",
             phone="+2348012345678",
+            school=school,
         )
         student_user = self._upsert_user(
             email="student@lighthouse.ng",
@@ -183,6 +201,7 @@ class Command(BaseCommand):
             first_name="Folake",
             last_name="Balogun",
             phone="+2348010000004",
+            school=school,
         )
 
         # 2. Classes ---------------------------------------------------------

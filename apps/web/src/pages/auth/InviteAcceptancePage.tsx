@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { acceptInvitationRequest, getInvitationRequest } from "@/api/auth";
 
 const acceptSchema = z.object({
   password: z.string().min(1, "Password is required.").min(8, "Password must be at least 8 characters."),
@@ -34,6 +35,36 @@ export default function InviteAcceptancePage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [loadingInvite, setLoadingInvite] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    if (!token) {
+      setServerError("This invitation link is missing its token. Contact your school admin for a new link.");
+      setLoadingInvite(false);
+      return;
+    }
+    getInvitationRequest(token)
+      .then((invite) => {
+        if (mounted) setInviteEmail(invite.email);
+      })
+      .catch((error) => {
+        if (mounted) {
+          setServerError(
+            error instanceof Error
+              ? error.message
+              : "This invitation is invalid or has expired. Contact your school admin for a new link.",
+          );
+        }
+      })
+      .finally(() => {
+        if (mounted) setLoadingInvite(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [token]);
 
   const {
     register,
@@ -46,7 +77,7 @@ export default function InviteAcceptancePage() {
     defaultValues: { password: "", confirmPassword: "" },
   });
 
-  const onSubmit = async (_values: AcceptValues) => {
+  const onSubmit = async (values: AcceptValues) => {
     setServerError(null);
     if (!token) {
       setServerError("This invitation link is missing its token. Contact your school admin for a new link.");
@@ -54,9 +85,11 @@ export default function InviteAcceptancePage() {
     }
     setIsSubmitting(true);
     try {
-      // TODO: Replace with real API - Phase Backend
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      navigate("/login", { state: { from: "/invite-success" } });
+      await acceptInvitationRequest(token, { password: values.password });
+      const email = inviteEmail || "";
+      navigate(email ? `/login?email=${encodeURIComponent(email)}` : "/login", {
+        state: { from: "/invite-success" },
+      });
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "This invitation is invalid or has expired. Contact your school admin for a new link.");
     } finally {
@@ -99,8 +132,9 @@ export default function InviteAcceptancePage() {
                 id="invite-email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@lighthouse.ng"
+                placeholder={loadingInvite ? "Loading invitation…" : "you@lighthouse.ng"}
                 readOnly
+                value={inviteEmail}
                 className="pl-9 bg-muted/50 text-foreground"
                 aria-label="Invitation email (read-only)"
               />

@@ -4,15 +4,28 @@ import re
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from .models import Parent, User
+from .models import ApprovalRequest, Invitation, Parent, School, User
 
 
 class UserAuthSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(read_only=True)
+    school_id = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "role", "first_name", "last_name", "full_name"]
+        fields = [
+            "id",
+            "email",
+            "role",
+            "first_name",
+            "last_name",
+            "full_name",
+            "status",
+            "school_id",
+        ]
+
+    def get_school_id(self, obj: User):
+        return obj.school_id
 
 
 class LoginSerializer(serializers.Serializer):
@@ -47,6 +60,7 @@ class UserMeSerializer(serializers.ModelSerializer):
     """
 
     full_name = serializers.CharField(read_only=True)
+    school_id = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -58,9 +72,14 @@ class UserMeSerializer(serializers.ModelSerializer):
             "last_name",
             "full_name",
             "phone",
+            "status",
+            "school_id",
             "is_active",
             "date_joined",
         ]
+
+    def get_school_id(self, obj: User):
+        return obj.school_id
 
     def to_representation(self, instance: User):
         from apps.users.selectors import get_parent_for_user
@@ -166,3 +185,45 @@ class UserAdminUpdateSerializer(serializers.Serializer):
     last_name = serializers.CharField(max_length=100, required=False)
     phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
     is_active = serializers.BooleanField(required=False)
+
+
+# ---------------------------------------------------------------------------
+# Onboarding: self-registration / enrollment, invitations, approvals, schools
+# ---------------------------------------------------------------------------
+
+
+class RegisterSerializer(serializers.Serializer):
+    fullName = serializers.CharField(max_length=200)
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
+    role = serializers.ChoiceField(choices=["parent", "student"])
+
+
+class EnrollSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=["parent", "student"])
+    schoolId = serializers.CharField()
+    email = serializers.EmailField()
+    fullName = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
+class InviteCreateSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    role = serializers.ChoiceField(choices=["teacher", "parent", "student"])
+    schoolId = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+
+
+class InvitationAcceptSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
+
+
+class ApproveRequestSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=["parent", "student"])
+
+
+class RejectRequestSerializer(serializers.Serializer):
+    reason = serializers.CharField(required=False, allow_blank=True)
+
+
+class CreateSchoolSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=200)
+    location = serializers.CharField(max_length=200, required=False, allow_blank=True)

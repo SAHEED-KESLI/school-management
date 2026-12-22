@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { listSchoolsRequest } from "@/api/auth";
+import { enrollRequest, listPublicSchoolsRequest } from "@/api/auth";
 
 const enrollSchema = z.object({
   role: z.string().min(1, "Select a role."),
@@ -52,7 +52,7 @@ export default function EnrollPage() {
 
   useEffect(() => {
     let mounted = true;
-    listSchoolsRequest()
+    listPublicSchoolsRequest()
       .then((list) => {
         if (mounted) setSchools(list);
       })
@@ -71,9 +71,13 @@ export default function EnrollPage() {
     setServerError(null);
     setIsSubmitting(true);
     try {
-      // TODO: Replace with real API - Phase Backend
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      navigate(`/enroll/submitted?email=${encodeURIComponent(values.email)}&school=${encodeURIComponent(values.schoolId)}`);
+      await enrollRequest({
+        role: values.role as "parent" | "student",
+        schoolId: values.schoolId,
+        email: values.email,
+      });
+      const schoolName = schools.find((s) => s.id === values.schoolId)?.name ?? values.schoolId;
+      navigate(`/enroll/submitted?email=${encodeURIComponent(values.email)}&school=${encodeURIComponent(schoolName)}`);
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "We couldn't send your request. Try again.");
     } finally {

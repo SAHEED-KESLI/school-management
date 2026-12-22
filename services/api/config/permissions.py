@@ -15,6 +15,7 @@ class RolePermission(BasePermission):
             user
             and user.is_authenticated
             and user.is_active
+            and getattr(user, "status", "active") == "active"
             and user.role in self.allowed_roles
         )
 

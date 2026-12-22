@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   inviteRequest,
   listInvitationsRequest,
+  listSchoolsRequest,
   revokeInvitationRequest,
 } from "@/api/auth";
 import type { InvitePayload, InvitationItem } from "@/api/auth";
@@ -65,6 +66,8 @@ export default function InvitationManagementPage() {
   const [submitting, setSubmitting] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [lastSent, setLastSent] = useState<string | null>(null);
+  const [lastInviteUrl, setLastInviteUrl] = useState<string | null>(null);
+  const [schoolId, setSchoolId] = useState<string>("");
 
   const {
     register,
@@ -91,6 +94,13 @@ export default function InvitationManagementPage() {
       .finally(() => {
         if (mounted) setLoading(false);
       });
+    listSchoolsRequest()
+      .then((list) => {
+        if (mounted) setSchoolId(list[0]?.id ?? "");
+      })
+      .catch(() => {
+        // Backend falls back to the admin's school when schoolId is empty.
+      });
     return () => {
       mounted = false;
     };
@@ -103,10 +113,14 @@ export default function InvitationManagementPage() {
       const payload: InvitePayload = {
         email: values.email,
         role: values.role as "teacher" | "parent" | "student",
-        schoolId: "sch-1", // TODO: Get from auth context schoolId
+        schoolId,
       };
-      await inviteRequest(payload);
+      const result = await inviteRequest(payload);
       setLastSent(values.email);
+      setLastInviteUrl(
+        result.inviteUrl ??
+          (result.token ? `${window.location.origin}/invite/${result.token}` : null),
+      );
       reset({ email: "", role: "" });
       setOpenInvite(false);
       // Refresh list
@@ -193,6 +207,19 @@ export default function InvitationManagementPage() {
             <CheckCircle2 className="size-5 text-[#047857]" aria-hidden="true" />
             <div className="text-sm text-[#047857]">
               Invitation sent to <span className="font-semibold">{lastSent}</span>.
+              {lastInviteUrl ? (
+                <div className="mt-1 break-all text-[12px]">
+                  Invitation link:{" "}
+                  <a
+                    href={lastInviteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold underline underline-offset-2"
+                  >
+                    {lastInviteUrl}
+                  </a>
+                </div>
+              ) : null}
             </div>
           </div>
         ) : null}

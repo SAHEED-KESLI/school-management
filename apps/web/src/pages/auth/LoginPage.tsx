@@ -63,6 +63,10 @@ export default function LoginPage() {
     setServerError(null);
     try {
       const loggedIn = await login(values.email, values.password);
+      if (loggedIn.status === "pending") {
+        navigate("/pending-account", { replace: true });
+        return;
+      }
       const from = (location.state as { from?: string } | null)?.from;
       const canResume = from && from.startsWith(`/${loggedIn.role}/`);
       navigate(canResume && from ? from : homePathForRole(loggedIn.role), { replace: true });

@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { listSchoolsRequest, createSchoolRequest } from "@/api/auth";
+import { listSchoolsRequest, createSchoolRequest, deactivateSchoolRequest } from "@/api/auth";
 import type { School, CreateSchoolPayload } from "@/api/auth";
 
 function StatusBadge({ status }: { status: string }) {
@@ -90,9 +90,8 @@ export default function SchoolManagementPage() {
   const handleDeactivate = async (id: string) => {
     setDeactivatingId(id);
     try {
-      // TODO: Replace with real API - Phase Backend
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      setSchools((prev) => prev.map((s) => (s.id === id ? { ...s, status: "inactive" } : s)));
+      const updated = await deactivateSchoolRequest(id);
+      setSchools((prev) => prev.map((s) => (s.id === id ? { ...s, status: updated.status } : s)));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to deactivate school.");
     } finally {
