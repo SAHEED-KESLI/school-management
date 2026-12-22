@@ -45,11 +45,23 @@ services:
       - key: CELERY_TASK_ALWAYS_EAGER
         value: "True"
 
-      # Emails print to Render logs in the MVP; replace with SMTP later.
+      # Gmail SMTP (Google App Password). The password is a managed secret:
+      # supply it during Blueprint approve (manual-env-vars JSON) or in the
+      # Render dashboard — never commit it to this public repo.
       - key: EMAIL_BACKEND
-        value: "django.core.mail.backends.console.EmailBackend"
+        value: "django.core.mail.backends.smtp.EmailBackend"
+      - key: EMAIL_HOST
+        value: "smtp.gmail.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        value: "soliadrake@gmail.com"
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
       - key: DEFAULT_FROM_EMAIL
-        value: "Lighthouse Schools <no-reply@lighthouse.ng>"
+        value: "Lighthouse Schools <soliadrake@gmail.com>"
 
       # Paystack keys are secrets/managed values: supply them during Blueprint
       # approve (manual-env-vars JSON) or in the Render dashboard — never
