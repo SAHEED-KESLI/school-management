@@ -202,6 +202,16 @@ class ApprovalRejectView(APIView):
         return ok(data, message="Enrollment request rejected.")
 
 
+class ApprovalDeleteView(APIView):
+    """DELETE /admin/approvals/<pk>/ - permanently delete the request + its user."""
+
+    permission_classes = [IsAdmin]
+
+    def delete(self, request, pk: int):
+        data = services.delete_approval_request(pk)
+        return ok(data, message="Enrollment request and account deleted permanently.")
+
+
 class PublicSchoolListView(APIView):
     """Public list of active schools for the /enroll page."""
 

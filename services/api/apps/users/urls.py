@@ -3,6 +3,7 @@ from config.routing import api_route
 
 from .views import (
     ApprovalApproveView,
+    ApprovalDeleteView,
     ApprovalListView,
     ApprovalRejectView,
     EnrollView,
@@ -58,6 +59,11 @@ urlpatterns = [
         "admin/approvals/<int:pk>/reject/",
         ApprovalRejectView.as_view(),
         name="admin-approval-reject",
+    ),
+    *api_route(
+        "admin/approvals/<int:pk>/",
+        ApprovalDeleteView.as_view(),
+        name="admin-approval-delete",
     ),
     *api_route("admin/schools/", SchoolListCreateView.as_view(), name="admin-schools"),
     *api_route(

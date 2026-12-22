@@ -20,6 +20,7 @@ import {
   listApprovalRequestsRequest,
   approveRequestRequest,
   rejectRequestRequest,
+  deleteApprovalRequestRequest,
 } from "@/api/auth";
 import type { ApprovalRequestItem, ApproveRequestPayload, RejectRequestPayload } from "@/api/auth";
 
@@ -34,13 +35,16 @@ export default function PendingApprovalsPage() {
   const [error, setError] = useState<string | null>(null);
   const [openApprove, setOpenApprove] = useState(false);
   const [openReject, setOpenReject] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
   const [approveId, setApproveId] = useState<string | null>(null);
   const [approveRole, setApproveRole] = useState<"parent" | "student">("parent");
   const [rejectId, setRejectId] = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
-  const [lastAction, setLastAction] = useState<{ type: "approve" | "reject"; name: string } | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [lastAction, setLastAction] = useState<{ type: "approve" | "reject" | "delete"; name: string } | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -91,6 +95,22 @@ export default function PendingApprovalsPage() {
       setOpenReject(false);
       setRejectId(null);
       setRejectReason("");
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setDeletingId(id);
+    try {
+      await deleteApprovalRequestRequest(id);
+      const item = requests.find((r) => r.id === id);
+      setLastAction({ type: "delete", name: item?.fullName ?? "User" });
+      setRequests((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete request.");
+    } finally {
+      setDeletingId(null);
+      setOpenDelete(false);
+      setDeleteId(null);
     }
   };
 
@@ -147,7 +167,9 @@ export default function PendingApprovalsPage() {
             <div className="text-sm text-[#047857]">
               {lastAction.type === "approve"
                 ? `${lastAction.name} approved. They can now set their password and sign in.`
-                : `${lastAction.name} request rejected.`}
+                : lastAction.type === "reject"
+                  ? `${lastAction.name} request rejected.`
+                  : `${lastAction.name} and all associated records were permanently deleted.`}
             </div>
           </div>
         ) : null}
@@ -231,6 +253,18 @@ export default function PendingApprovalsPage() {
                             <Trash2 className="size-4" />
                           )}
                         </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setDeleteId(request.id);
+                            setOpenDelete(true);
+                          }}
+                          className="text-destructive"
+                          disabled={deletingId === request.id}
+                        >
+                          {deletingId === request.id ? <Loader2 className="size-4" /> : "Delete"}
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -289,6 +323,46 @@ export default function PendingApprovalsPage() {
                   <>
                     <CheckCircle2 className="size-4 mr-2" />
                     Approve user
+                  </>
+                )}
+              </Button>
+            </SheetFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Dialog */}
+      <Dialog open={openDelete} onOpenChange={(open) => {
+        if (!open) setOpenDelete(false);
+        if (!open) setDeleteId(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete account permanently?</DialogTitle>
+            <DialogDescription>
+              This permanently deletes <span className="font-medium">{requests.find((r) => r.id === deleteId)?.fullName ?? "this user"}</span> (
+              <span className="font-medium">{requests.find((r) => r.id === deleteId)?.email ?? ""}</span>) and all records
+              associated with their account. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            if (deleteId) handleDelete(deleteId);
+          }} noValidate className="p-4 sm:p-6 space-y-4">
+            <SheetFooter>
+              <Button type="button" variant="outline" onClick={() => setOpenDelete(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="destructive" disabled={deletingId === deleteId}>
+                {deletingId === deleteId ? (
+                  <>
+                    <Loader2 className="size-4 mr-2 animate-spin" />
+                    Deleting…
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="size-4 mr-2" />
+                    Delete permanently
                   </>
                 )}
               </Button>

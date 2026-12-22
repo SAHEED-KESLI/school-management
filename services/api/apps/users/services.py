@@ -338,6 +338,8 @@ def create_invitation(actor: User, validated_data: dict) -> dict:
     role = validated_data["role"]
     if get_user_by_email(email):
         raise ValidationError({"email": ["A user with this email already exists."]})
+    if Invitation.objects.filter(email=email, status=Invitation.STATUS_PENDING).exists():
+        raise ValidationError({"email": ["An invitation for this email is already pending."]})
     school = _resolve_school(validated_data.get("schoolId"), actor=actor)
     if school.status != School.STATUS_ACTIVE:
         raise ValidationError({"schoolId": ["This school is inactive."]})
@@ -535,6 +537,27 @@ def reject_request(actor: User, request_id: int, reason: str = "") -> dict:
         user.email,
     )
     return {"id": str(req.id), "status": "rejected"}
+
+
+@transaction.atomic
+def delete_approval_request(request_id: int) -> dict:
+    """Permanently delete a pending/rejected enrollment request AND its user.
+
+    This removes the user's email and any records owned by that user (approval
+    requests, invitations sent/accepted, parent profile, etc.). Active accounts
+    are never deleted this way.
+    """
+    req = ApprovalRequest.objects.select_related("user").filter(pk=request_id).first()
+    if req is None:
+        raise ValidationError({"detail": ["Approval request not found."]})
+    user = req.user
+    if user.status == User.STATUS_ACTIVE:
+        raise ValidationError(
+            {"detail": ["Cannot delete an active account. Reject or deactivate it first."]}
+        )
+    email = user.email
+    user.delete()  # cascades the approval request(s) and owned records
+    return {"deleted": True, "email": email}
 
 
 def list_schools(active_only: bool = False) -> list[dict]:

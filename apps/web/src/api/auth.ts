@@ -279,6 +279,15 @@ export async function rejectRequestRequest(id: string, payload: RejectRequestPay
   return api.post<RejectRequestResponse>(`/admin/approvals/${id}/reject`, payload);
 }
 
+/** DELETE /api/v1/admin/approvals/:id — permanently delete request + its user. */
+export async function deleteApprovalRequestRequest(id: string): Promise<{ deleted: boolean; email?: string }> {
+  if (USE_MOCK_AUTH) {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return { deleted: true };
+  }
+  return api.delete<{ deleted: boolean; email?: string }>(`/admin/approvals/${id}`);
+}
+
 /** GET /api/v1/admin/schools */
 export async function listSchoolsRequest(): Promise<School[]> {
   if (USE_MOCK_AUTH) {
