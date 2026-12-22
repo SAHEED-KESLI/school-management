@@ -16,6 +16,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
+    autoDeployTrigger: commit
     envVars:
       # Paste your Neon pooled connection string when Render prompts for it:
       # postgresql://USER:PASSWORD@HOST/DB?sslmode=require

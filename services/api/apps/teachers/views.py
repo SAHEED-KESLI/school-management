@@ -68,6 +68,28 @@ class TeacherMeView(APIView):
         return ok(TeacherSelfSerializer(teacher).data, message="Profile retrieved.")
 
 
+class TeacherSalaryView(APIView):
+    """GET /teachers/<pk>/salary/ - Admin-only access to a teacher's private salary.
+
+    Salary is never returned by the teacher list/detail serializers; it is only
+    exposed here (admin) and on /teachers/me/ (the teacher themself).
+    """
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request, pk: int):
+        teacher = selectors.get_teacher_by_id(pk)
+        if teacher is None:
+            raise NotFound("Teacher not found.")
+        return ok(
+            {
+                "teacher_id": teacher.id,
+                "salary": str(teacher.salary) if teacher.salary is not None else None,
+            },
+            message="Teacher salary retrieved.",
+        )
+
+
 class TeacherDetailView(APIView):
     """GET - Admin (no salary) or Teacher(self, salary). PATCH - Admin only."""
 

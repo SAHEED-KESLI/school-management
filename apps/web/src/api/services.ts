@@ -246,16 +246,21 @@ export async function listTeachers(): Promise<Teacher[]> {
     email: row.email ?? "",
     primarySubject: (Array.isArray(row.subjects) && row.subjects[0]?.name) || "",
     subjects: Array.isArray(row.subjects) ? row.subjects.map((s: any) => s.name) : [],
-    classTeacherOf: (Array.isArray(row.class_teacher_of) && row.class_teacher_of[0]?.name) || null,
+    classTeacherOf:
+      typeof row.class_teacher_of === "string"
+        ? row.class_teacher_of || null
+        : (Array.isArray(row.class_teacher_of) && row.class_teacher_of[0]?.name) || null,
     status: "Active",
     yearsAtSchool: 0,
   }));
 }
 
-export async function getTeacherSalary(_teacherId: string, requesterRole: string): Promise<number> {
-  if (requesterRole !== "admin") throw new Error("Not permitted to view staff salary.");
-  const me = await api.get<any>("/teachers/me/");
-  return Number(me.salary ?? 0);
+export async function getTeacherSalary(teacherId: string, requesterRole: string): Promise<number> {
+  if (requesterRole !== "admin" && requesterRole !== "school_admin" && requesterRole !== "super_admin") {
+    throw new Error("Not permitted to view staff salary.");
+  }
+  const data = await api.get<{ salary?: string | number | null }>(`/teachers/${teacherId}/salary/`);
+  return Number(data.salary ?? 0);
 }
 
 export interface AddTeacherInput {
