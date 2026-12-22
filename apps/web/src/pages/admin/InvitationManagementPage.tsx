@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
 import {
   Plus,
-  Copy,
   Mail,
   Users,
-  ChevronDown,
   Trash2,
   CheckCircle2,
   AlertCircle,
@@ -19,19 +17,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 import {
   inviteRequest,
   listInvitationsRequest,
   revokeInvitationRequest,
 } from "@/api/auth";
-import type { InvitePayload, InvitationItem, RevokeInvitationResponse } from "@/api/auth";
-import type { Role } from "@/types";
+import type { InvitePayload, InvitationItem } from "@/api/auth";
 
 const inviteSchema = z.object({
   email: z.string().trim().min(1, "Email address is required.").email("Enter a valid email address."),
@@ -47,7 +43,7 @@ const INVITE_ROLE_OPTIONS: { value: "teacher" | "parent" | "student"; label: str
 ];
 
 function StatusBadge({ status }: { status: string }) {
-  const variants: Record<string, string> = {
+  const variants: Record<string, "warning" | "success" | "muted"> = {
     pending: "warning",
     accepted: "success",
     expired: "muted",

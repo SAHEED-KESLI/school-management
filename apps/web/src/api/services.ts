@@ -125,6 +125,7 @@ export function mapBackendUser(backend: any): AuthUser {
     roleLabel: cap(role),
     initials: initialsOf(name),
     subtitle,
+    status: backend.status === "pending" ? "pending" : "active",
     ...(teacherId ? { teacherId } : {}),
     ...(studentId ? { studentId } : {}),
     ...(childIds ? { childIds } : {}),

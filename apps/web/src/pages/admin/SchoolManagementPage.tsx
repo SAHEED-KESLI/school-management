@@ -2,19 +2,17 @@ import { useState, useEffect } from "react";
 import {
   Plus,
   Building,
-  MapPin,
-  Users,
-  Clock,
   CheckCircle2,
   AlertCircle,
   Trash2,
   Loader2,
 } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +20,7 @@ import { listSchoolsRequest, createSchoolRequest } from "@/api/auth";
 import type { School, CreateSchoolPayload } from "@/api/auth";
 
 function StatusBadge({ status }: { status: string }) {
-  const variants: Record<string, string> = {
+  const variants: Record<string, "success" | "muted"> = {
     active: "success",
     inactive: "muted",
   };

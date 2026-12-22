@@ -12,8 +12,8 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 export function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { role } = useAuth();
-  const sidebarItems = sidebarNavForRole(role);
-  const bottomItems = bottomNavForRole(role);
+  const sidebarItems = sidebarNavForRole(role ?? "admin");
+  const bottomItems = bottomNavForRole(role ?? "admin");
 
   return (
     <div className="min-h-dvh bg-background">

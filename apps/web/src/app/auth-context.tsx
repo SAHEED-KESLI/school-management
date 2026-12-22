@@ -99,7 +99,7 @@ function readStoredUser(): AuthUser | null {
       typeof parsed.role === "string" &&
       VALID_ROLES.includes(parsed.role as Role)
     ) {
-      return parsed as AuthUser;
+      return { ...parsed, status: parsed.status === "pending" ? "pending" : "active" } as AuthUser;
     }
   } catch {
     // Ignore corrupt storage and require a fresh sign-in.
@@ -110,6 +110,7 @@ function readStoredUser(): AuthUser | null {
 interface AuthContextValue {
   user: AuthUser | null;
   role: Role | null;
+  status: "active" | "pending";
   token: string | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
@@ -153,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       role: user?.role ?? null,
+      status: user?.status ?? "active",
       token,
       isAuthenticated: Boolean(user && token),
       login,

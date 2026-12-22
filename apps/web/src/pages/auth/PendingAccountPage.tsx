@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { Clock, LockKeyhole } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface PendingAccountPageProps {
   role?: string | null;

@@ -239,6 +239,7 @@ export async function mockLogin(
       roleLabel: role.charAt(0).toUpperCase() + role.slice(1),
       initials: local.slice(0, 2).toUpperCase(),
       subtitle: `${role.charAt(0).toUpperCase() + role.slice(1)} account`,
+      status: "active",
     },
   };
 }
@@ -337,7 +338,7 @@ export async function mockListInvitations(schoolId?: string): Promise<Invitation
   return schoolId ? items.filter((i) => i.schoolId === schoolId) : items;
 }
 
-export async function mockRevokeInvitation(id: string): Promise<RevokeInvitationResponse> {
+export async function mockRevokeInvitation(_id: string): Promise<RevokeInvitationResponse> {
   await delay(400);
   return { revoked: true };
 }
@@ -375,7 +376,7 @@ export async function mockListApprovalRequests(schoolId?: string): Promise<Appro
 
 export async function mockApproveRequest(
   id: string,
-  payload: ApproveRequestPayload,
+  _payload: ApproveRequestPayload,
 ): Promise<ApproveRequestResponse> {
   await delay(650);
   return { id, status: "active" };
@@ -383,7 +384,7 @@ export async function mockApproveRequest(
 
 export async function mockRejectRequest(
   id: string,
-  payload: RejectRequestPayload,
+  _payload: RejectRequestPayload,
 ): Promise<RejectRequestResponse> {
   await delay(650);
   return { id, status: "rejected" };

@@ -1,9 +1,12 @@
 """Root URL configuration for Lighthouse Schools API."""
+from pathlib import Path
+
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny
 
@@ -11,9 +14,28 @@ from config.routing import api_route
 from config.views import health_check
 
 
-def root_redirect(request):
-    """Browse the API docs when visiting the bare root URL."""
+def _frontend_index() -> Path:
+    return Path(getattr(settings, "FRONTEND_DIST_DIR", "")) / "index.html"
+
+
+def _spa_response() -> HttpResponse:
+    """Serve the built Vite index.html with correct content type."""
+    index = _frontend_index()
+    if not index.exists():
+        raise Http404("Frontend build not found.")
+    return HttpResponse(index.read_text(encoding="utf-8"), content_type="text/html")
+
+
+def root_view(request):
+    """Serve the React SPA at `/` when built; otherwise redirect to API docs."""
+    if _frontend_index().exists():
+        return _spa_response()
     return redirect("swagger-ui", permanent=False)
+
+
+def spa_fallback(request, path=""):
+    """Client-side React Router fallback for any non-API route."""
+    return _spa_response()
 
 from apps.users.urls import urlpatterns as users_urls
 from apps.students.urls import urlpatterns as students_urls
@@ -41,8 +63,9 @@ api_v1_patterns = [
 ]
 
 urlpatterns = [
-    path("", root_redirect, name="root"),
-    path("admin/", admin.site.urls),
+    path("", root_view, name="root"),
+    # Django admin lives under /django-admin/ so the SPA can own /admin/* routes.
+    path("django-admin/", admin.site.urls),
     # /health and /health/ (plus /api/v1/health[/]) all return the same envelope
     path("health", health_check, name="root-health"),
     path("health/", health_check),
@@ -65,5 +88,16 @@ urlpatterns = [
     ),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Serve uploaded/generated media (receipts, report cards) in all environments.
+urlpatterns += [
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+]
+
+# SPA fallback for client-side React Router routes (must be last).
+# Excludes API, admin, static, media, health, and built asset paths.
+urlpatterns += [
+    re_path(
+        r"^(?!api(?:/|$)|django-admin(?:/|$)|static/|media/|health(?:/|$)|assets/)(?P<path>.*)$",
+        spa_fallback,
+    ),
+]

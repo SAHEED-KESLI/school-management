@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   ArrowRight,
-  CheckCircle2,
   Eye,
   EyeOff,
   Loader2,

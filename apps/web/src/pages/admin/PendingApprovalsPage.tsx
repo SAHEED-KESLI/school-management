@@ -6,19 +6,16 @@ import {
   AlertCircle,
   Trash2,
   Loader2,
-  Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
+import { SheetFooter } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 import {
   listApprovalRequestsRequest,
   approveRequestRequest,
@@ -31,19 +28,6 @@ const APPROVE_ROLE_OPTIONS: { value: "parent" | "student"; label: string }[] = [
   { value: "student", label: "Student" },
 ];
 
-function StatusBadge({ status }: { status: string }) {
-  const variants: Record<string, string> = {
-    pending: "warning",
-    accepted: "success",
-    rejected: "destructive",
-  };
-  return (
-    <Badge variant={variants[status] ?? "muted"}>
-      {status.charAt(0).toUpperCase() + status.slice(1)}
-    </Badge>
-  );
-}
-
 export default function PendingApprovalsPage() {
   const [requests, setRequests] = useState<ApprovalRequestItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,6 +35,7 @@ export default function PendingApprovalsPage() {
   const [openApprove, setOpenApprove] = useState(false);
   const [openReject, setOpenReject] = useState(false);
   const [approveId, setApproveId] = useState<string | null>(null);
+  const [approveRole, setApproveRole] = useState<"parent" | "student">("parent");
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [approvingId, setApprovingId] = useState<string | null>(null);
@@ -219,6 +204,7 @@ export default function PendingApprovalsPage() {
                           size="sm"
                           onClick={() => {
                             setApproveId(request.id);
+                            setApproveRole(request.role === "student" ? "student" : "parent");
                             setOpenApprove(true);
                           }}
                           disabled={approvingId === request.id}
@@ -270,15 +256,14 @@ export default function PendingApprovalsPage() {
           </DialogHeader>
           <form onSubmit={(e) => {
             e.preventDefault();
-            const roleEl = document.getElementById("approve-role") as HTMLSelectElement | null;
-            if (approveId && roleEl) {
-              handleApprove(approveId, roleEl.value as "parent" | "student");
+            if (approveId) {
+              handleApprove(approveId, approveRole);
             }
           }} noValidate className="p-4 sm:p-6 space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="approve-role">Confirm role</Label>
-              <Select onValueChange={() => {}} id="approve-role">
-                <SelectTrigger>
+              <Select value={approveRole} onValueChange={(value) => setApproveRole(value as "parent" | "student")}>
+                <SelectTrigger id="approve-role">
                   <SelectValue placeholder="Select role" />
                 </SelectTrigger>
                 <SelectContent>

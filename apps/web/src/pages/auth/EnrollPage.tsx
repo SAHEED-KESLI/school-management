@@ -150,8 +150,8 @@ export default function EnrollPage() {
                       {school.name}
                     </SelectItem>
                   ))}
-                  {schoolsLoading && <SelectItem disabled>Loading schools…</SelectItem>}
-                  {schools.length === 0 && !schoolsLoading && <SelectItem disabled>No schools available</SelectItem>}
+                  {schoolsLoading && <SelectItem disabled value="__loading__">Loading schools…</SelectItem>}
+                  {schools.length === 0 && !schoolsLoading && <SelectItem disabled value="__none__">No schools available</SelectItem>}
                 </SelectContent>
               </Select>
               <div className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true">

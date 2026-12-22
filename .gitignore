@@ -39,5 +39,6 @@ services/api/.env
 services/api/db.sqlite3
 services/api/media/
 services/api/staticfiles/
+services/api/frontend_dist/
 celerybeat-schedule*
 *.sqlite3

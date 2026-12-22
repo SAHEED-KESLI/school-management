@@ -1,10 +1,8 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function RequestSubmittedPage() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const schoolName = searchParams.get("school") || "your school";
 

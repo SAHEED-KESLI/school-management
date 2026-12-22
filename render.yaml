@@ -1,0 +1,64 @@
+# Render Blueprint — deploys the whole Lighthouse Schools app as one free
+# Docker web service (Django + gunicorn serving the built React SPA).
+#
+# Free MVP architecture:
+#   - Render Web Service (Docker, free plan)  → Django + built React SPA
+#   - Neon PostgreSQL (free)                  → DATABASE_URL
+#   - Celery runs eagerly (no Redis/worker needed on free tier)
+#
+# Create via Render Dashboard → New → Blueprint → select this repo.
+services:
+  - type: web
+    name: lighthouse-schools-mvp
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      # Paste your Neon pooled connection string when Render prompts for it:
+      # postgresql://USER:PASSWORD@HOST/DB?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "localhost,127.0.0.1,.onrender.com"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_MINUTES
+        value: "60"
+      - key: JWT_REFRESH_DAYS
+        value: "7"
+
+      # Frontend is served from the same origin, so CORS is not strictly needed.
+      # Update this if you rename the service.
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://lighthouse-schools-mvp.onrender.com"
+
+      # MVP: run Celery tasks inline (no Redis broker / worker required).
+      - key: CELERY_TASK_ALWAYS_EAGER
+        value: "True"
+
+      # Emails print to Render logs in the MVP; replace with SMTP later.
+      - key: EMAIL_BACKEND
+        value: "django.core.mail.backends.console.EmailBackend"
+      - key: DEFAULT_FROM_EMAIL
+        value: "Lighthouse Schools <no-reply@lighthouse.ng>"
+
+      # Replace with real Paystack keys in the Render dashboard when ready.
+      - key: PAYSTACK_SECRET_KEY
+        value: "sk_test_placeholder"
+      - key: PAYSTACK_PUBLIC_KEY
+        value: "pk_test_placeholder"
+      - key: PAYSTACK_CALLBACK_URL
+        value: "https://lighthouse-schools-mvp.onrender.com/parent/fees"
+
+      # Seed demo logins + sample data on boot (idempotent). Set to "false"
+      # once you have your own data.
+      - key: SEED_DEMO_DATA
+        value: "true"

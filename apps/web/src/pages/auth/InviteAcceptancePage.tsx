@@ -1,11 +1,10 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   ArrowRight,
-  CheckCircle2,
   Eye,
   EyeOff,
   Loader2,
@@ -47,8 +46,12 @@ export default function InviteAcceptancePage() {
     defaultValues: { password: "", confirmPassword: "" },
   });
 
-  const onSubmit = async (values: AcceptValues) => {
+  const onSubmit = async (_values: AcceptValues) => {
     setServerError(null);
+    if (!token) {
+      setServerError("This invitation link is missing its token. Contact your school admin for a new link.");
+      return;
+    }
     setIsSubmitting(true);
     try {
       // TODO: Replace with real API - Phase Backend

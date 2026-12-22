@@ -1,4 +1,17 @@
-import { mockLogin, mockRequestPasswordReset, mockResetPassword } from "@/lib/mock";
+import {
+  mockLogin,
+  mockRegister,
+  mockInvite,
+  mockListInvitations,
+  mockRevokeInvitation,
+  mockListApprovalRequests,
+  mockApproveRequest,
+  mockRejectRequest,
+  mockListSchools,
+  mockCreateSchool,
+  mockRequestPasswordReset,
+  mockResetPassword,
+} from "@/lib/mock";
 import api from "./client";
 
 export interface LoginPayload {
