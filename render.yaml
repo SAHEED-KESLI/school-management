@@ -45,19 +45,19 @@ services:
       - key: CELERY_TASK_ALWAYS_EAGER
         value: "True"
 
-      # Gmail SMTP (Google App Password). The password is a managed secret:
-      # supply it during Blueprint approve (manual-env-vars JSON) or in the
-      # Render dashboard — never commit it to this public repo.
+      # Brevo SMTP relay on port 2525 (Render free blocks 25/465/587).
+      # The SMTP key is a managed secret: supply it during Blueprint approve
+      # (manual-env-vars JSON) or in the Render dashboard — never commit it.
       - key: EMAIL_BACKEND
         value: "django.core.mail.backends.smtp.EmailBackend"
       - key: EMAIL_HOST
-        value: "smtp.gmail.com"
+        value: "smtp-relay.brevo.com"
       - key: EMAIL_PORT
-        value: "587"
+        value: "2525"
       - key: EMAIL_USE_TLS
         value: "True"
       - key: EMAIL_HOST_USER
-        value: "soliadrake@gmail.com"
+        value: "ca2ffe001@smtp-brevo.com"
       - key: EMAIL_HOST_PASSWORD
         sync: false
       - key: DEFAULT_FROM_EMAIL
