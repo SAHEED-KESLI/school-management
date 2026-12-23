@@ -93,7 +93,7 @@ services:
       DEFAULT_FROM_EMAIL: "Lighthouse Schools <no-reply@lighthouse.ng>"
     volumes:
       - ./services/api:/app
-    command: celery -A lighthouse worker -l info
+    command: celery -A config worker -l info
 
   web:
     build:
