@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, LogOut, Menu, School } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -12,6 +13,7 @@ import {
 import { useAuth } from "@/app/auth-context";
 import { useNotificationsQuery } from "@/hooks/use-notifications";
 import { pageTitleForPath, roleMeta } from "./nav";
+import { EASE_ENTER, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface TopBarProps {
@@ -29,8 +31,21 @@ export function TopBar({ onOpenMenu, className }: TopBarProps) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const headerRef = useRef<HTMLElement>(null);
   const notificationsQuery = useNotificationsQuery();
   const unreadCount = (notificationsQuery.data ?? []).filter((item) => !item.read).length;
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.fromTo(
+        headerRef.current,
+        { autoAlpha: 0, y: -12 },
+        { autoAlpha: 1, y: 0, duration: 0.45, ease: EASE_ENTER, clearProps: "all" },
+      );
+    },
+    { scope: headerRef },
+  );
 
   const title = pageTitleForPath(location.pathname);
   const portalLabel = user ? roleMeta[user.role].portalLabel : "School Portal";
@@ -42,6 +57,7 @@ export function TopBar({ onOpenMenu, className }: TopBarProps) {
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         "sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-white/95 px-4 sm:px-6 lg:px-8",
         className,

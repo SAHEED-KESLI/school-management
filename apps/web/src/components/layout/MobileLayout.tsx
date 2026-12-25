@@ -4,6 +4,7 @@ import { TopBar } from "./TopBar";
 import { BottomNav } from "./BottomNav";
 import { bottomNavForRole, sidebarNavForRole } from "./nav";
 import { useAuth } from "@/app/auth-context";
+import { PageTransition } from "@/lib/motion";
 
 /**
  * Teacher / Parent / Student shell.
@@ -25,7 +26,9 @@ export function MobileLayout() {
       <div className="flex min-h-dvh flex-col lg:pl-60">
         <TopBar />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-6 lg:max-w-[1100px] lg:px-8 lg:pb-10">
-          <Outlet />
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </main>
       </div>
 

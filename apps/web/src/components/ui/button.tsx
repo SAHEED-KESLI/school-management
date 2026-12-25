@@ -3,8 +3,11 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// NOTE: transform-based hover/press (translate-y / scale) is intentionally
+// owned by GSAP via <MotionProvider> in `src/lib/motion.tsx`. Keep colour,
+// border and shadow transitions here so the two never fight over `transform`.
 export const buttonVariants = cva(
-  "transition-state inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background hover:-translate-y-px active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-55 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "transition-state inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-55 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -15,7 +18,7 @@ export const buttonVariants = cva(
         ghost: "text-navy hover:bg-muted",
         destructive: "bg-destructive text-destructive-foreground hover:bg-[#b91c1c]",
         "destructive-outline": "border border-destructive/30 bg-white text-destructive hover:bg-danger-soft",
-        link: "h-auto min-h-0 rounded-sm p-0 text-primary underline-offset-4 hover:underline active:scale-100",
+        link: "h-auto min-h-0 rounded-sm p-0 text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-11 px-4 py-2",

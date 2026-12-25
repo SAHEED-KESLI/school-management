@@ -14,7 +14,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, backTo, backLabel = "Back", className }: PageHeaderProps) {
   return (
-    <header className={cn("motion-fade-up flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <header className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {backTo ? (
           <Link

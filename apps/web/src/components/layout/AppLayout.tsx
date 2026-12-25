@@ -7,6 +7,7 @@ import { BottomNav } from "./BottomNav";
 import { sidebarNavForRole, bottomNavForRole } from "./nav";
 import { useAuth } from "@/app/auth-context";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { PageTransition } from "@/lib/motion";
 
 /** Admin shell: fixed navy sidebar on desktop, bottom nav on mobile. */
 export function AppLayout() {
@@ -24,7 +25,9 @@ export function AppLayout() {
       <div className="flex min-h-dvh flex-col lg:pl-60">
         <TopBar onOpenMenu={() => setMobileMenuOpen(true)} />
         <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10">
-          <Outlet />
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </main>
       </div>
 

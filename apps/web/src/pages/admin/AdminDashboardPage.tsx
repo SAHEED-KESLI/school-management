@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
+import { EASE_ENTER, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { mockApi } from "@/lib/mock";
 import { cn, formatNaira, formatNairaMillions, initialsOf } from "@/lib/utils";
 import type { FeeStatus, Payment } from "@/types";
@@ -64,6 +65,28 @@ export default function AdminDashboardPage() {
   const feesQuery = useQuery({ queryKey: ["fees"], queryFn: () => mockApi.getFees() });
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
+
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const bars = chartRef.current?.querySelectorAll<HTMLElement>("[data-bar]");
+      if (!bars || bars.length === 0) return;
+      gsap.fromTo(
+        bars,
+        { height: "0%" },
+        {
+          height: (_index, el) => (el as HTMLElement).style.height || "0%",
+          duration: 0.8,
+          ease: EASE_ENTER,
+          stagger: 0.06,
+          delay: 0.15,
+        },
+      );
+    },
+    { scope: chartRef, dependencies: [overviewQuery.data] },
+  );
 
   const reminderMutation = useMutation({
     mutationFn: (variables: { invoiceId: string; studentName: string }) => mockApi.sendPaymentReminder(variables.invoiceId),
@@ -216,7 +239,7 @@ export default function AdminDashboardPage() {
             </Badge>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-6 items-end gap-2 sm:gap-4" role="img" aria-label="Weekly fee collection: Week 1 18.2 million, Week 2 14.5 million, Week 3 8.4 million, Week 4 5.1 million, Week 5 3.8 million, Week 6 2.4 million naira.">
+            <div ref={chartRef} className="grid grid-cols-6 items-end gap-2 sm:gap-4" role="img" aria-label="Weekly fee collection: Week 1 18.2 million, Week 2 14.5 million, Week 3 8.4 million, Week 4 5.1 million, Week 5 3.8 million, Week 6 2.4 million naira.">
               {overview.weeklyCollections.map((item, index) => {
                 const heightPct = Math.max(8, Math.round((item.amountMillions / maxWeekly) * 100));
                 return (
@@ -227,10 +250,11 @@ export default function AdminDashboardPage() {
                     <div className="flex h-40 w-full items-end justify-center sm:h-48">
                       <div
                         className={cn(
-                          "w-full max-w-11 rounded-t-md transition-[height] duration-[200ms] ease-out",
+                          "w-full max-w-11 rounded-t-md",
                           index === 0 ? "bg-emerald" : "bg-emerald/75",
                         )}
-                        style={{ height: `${heightPct}%` }}
+                        data-bar
+                          style={{ height: `${heightPct}%` }}
                       />
                     </div>
                     <span className="text-[11px] font-medium text-muted-foreground">{item.week}</span>

@@ -1,7 +1,9 @@
+import { useRef } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import type { NavItem } from "./nav";
 import { useAuth } from "@/app/auth-context";
+import { EASE_ENTER, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface BottomNavProps {
@@ -13,6 +15,23 @@ export function BottomNav({ items }: BottomNavProps) {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const list = listRef.current;
+      if (!list) return;
+      const listItems = Array.from(list.children);
+      gsap.fromTo(
+        listItems,
+        { autoAlpha: 0, y: 16 },
+        { autoAlpha: 1, y: 0, duration: 0.45, ease: EASE_ENTER, stagger: 0.06, delay: 0.05, clearProps: "all" },
+      );
+    },
+    { scope: listRef },
+  );
+
   const search = new URLSearchParams(location.search);
   const rawTab = search.get("tab");
   // Academics pages default to their first tab when ?tab= is missing.
@@ -34,7 +53,7 @@ export function BottomNav({ items }: BottomNavProps) {
       aria-label="Mobile navigation"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/98 pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto flex h-16 max-w-2xl items-stretch">
+      <ul ref={listRef} className="mx-auto flex h-16 max-w-2xl items-stretch">
         {items.map((item) => {
           const Icon = item.icon;
           if (item.action === "logout") {

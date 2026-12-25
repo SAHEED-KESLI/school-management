@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import { Outlet } from "react-router-dom";
 import { CreditCard, FileCheck2, LockKeyhole, ShieldCheck, Users } from "lucide-react";
 import { BrandMark } from "./Brand";
+import { EASE_ENTER, PageTransition, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 
 const features = [
   {
@@ -22,9 +24,29 @@ const features = [
 
 /** Split-screen auth shell: calm navy brand panel on desktop, single column on mobile. */
 export function AuthLayout() {
+  const asideRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const aside = asideRef.current;
+      if (!aside) return;
+      const blocks = Array.from(aside.children).filter((el) => !el.classList.contains("pointer-events-none"));
+      gsap.fromTo(
+        blocks,
+        { autoAlpha: 0, y: 20 },
+        { autoAlpha: 1, y: 0, duration: 0.6, ease: EASE_ENTER, stagger: 0.12, clearProps: "all" },
+      );
+    },
+    { scope: asideRef },
+  );
+
   return (
     <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-      <aside className="relative hidden overflow-hidden bg-navy px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-14">
+      <aside
+        ref={asideRef}
+        className="relative hidden overflow-hidden bg-navy px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-14"
+      >
         <div className="pointer-events-none absolute -right-24 top-24 size-80 rounded-full border border-white/10" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-28 -left-20 size-72 rounded-full border border-white/10" aria-hidden="true" />
         <div className="pointer-events-none absolute right-16 top-52 size-2.5 rounded-full bg-emerald" aria-hidden="true" />
@@ -77,7 +99,9 @@ export function AuthLayout() {
 
         <main className="flex flex-1 items-center justify-center px-4 pb-10 pt-2 sm:px-6 lg:px-10 lg:py-10">
           <div className="w-full max-w-md">
-            <Outlet />
+            <PageTransition>
+              <Outlet />
+            </PageTransition>
           </div>
         </main>
 

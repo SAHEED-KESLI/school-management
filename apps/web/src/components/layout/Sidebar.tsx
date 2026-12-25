@@ -1,9 +1,11 @@
+import { useRef } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { BrandMark } from "./Brand";
 import type { NavItem } from "./nav";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/app/auth-context";
+import { EASE_ENTER, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -17,6 +19,30 @@ export function Sidebar({ items, className, onNavigate }: SidebarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const asideRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const aside = asideRef.current;
+      if (!aside) return;
+      const blocks = Array.from(aside.children);
+      const navLinks = navRef.current ? Array.from(navRef.current.children) : [];
+
+      gsap.fromTo(
+        blocks,
+        { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: EASE_ENTER, stagger: 0.08, clearProps: "all" },
+      );
+      gsap.fromTo(
+        navLinks,
+        { autoAlpha: 0, x: -14 },
+        { autoAlpha: 1, x: 0, duration: 0.45, ease: EASE_ENTER, stagger: 0.05, delay: 0.12, clearProps: "all" },
+      );
+    },
+    { scope: asideRef },
+  );
 
   const handleSignOut = () => {
     onNavigate?.();
@@ -25,12 +51,12 @@ export function Sidebar({ items, className, onNavigate }: SidebarProps) {
   };
 
   return (
-    <aside className={cn("flex h-full w-60 shrink-0 flex-col bg-navy text-white", className)} aria-label="Primary navigation">
+    <aside ref={asideRef} className={cn("flex h-full w-60 shrink-0 flex-col bg-navy text-white", className)} aria-label="Primary navigation">
       <div className="flex h-16 shrink-0 items-center border-b border-white/10 px-5">
         <BrandMark tone="dark" subtitle="Lagos • Term 1" />
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav ref={navRef} className="flex-1 space-y-1 overflow-y-auto p-3">
         {items.map((item) => {
           const Icon = item.icon;
           const isAcademics = item.to.startsWith("/parent/academics") || item.to.startsWith("/student/academics");
