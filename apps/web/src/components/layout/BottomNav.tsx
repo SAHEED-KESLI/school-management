@@ -62,6 +62,7 @@ export function BottomNav({ items }: BottomNavProps) {
                 <button
                   type="button"
                   onClick={handleSignOut}
+                  data-motion="calm"
                   className="transition-state flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium text-muted-foreground outline-none hover:text-destructive focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                   <LogOut className="size-5" aria-hidden="true" />

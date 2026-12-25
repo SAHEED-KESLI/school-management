@@ -41,5 +41,12 @@ export interface ButtonProps extends ComponentProps<"button">, VariantProps<type
 
 export function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
   const Component = asChild ? Slot : "button";
-  return <Component className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  const destructive = variant === "destructive" || variant === "destructive-outline";
+  return (
+    <Component
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...(destructive ? { "data-motion": "calm" } : {})}
+      {...props}
+    />
+  );
 }

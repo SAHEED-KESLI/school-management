@@ -65,6 +65,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     const setHover = (el: HTMLElement, hovering: boolean) => {
       if (!hoverable) return;
       if (hovering) {
+        // Destructive actions stay calm: no playful lift.
+        if (el.dataset.motion === "calm") return;
         // Never lift elements that already use a CSS transform for layout
         // (e.g. the -translate-y-1/2 centering on the password toggle) or
         // GSAP's pixel `y` would clobber the percentage offset.
@@ -112,10 +114,12 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     const onPointerUp = (event: PointerEvent) => {
       const el = isInteractive(event.target);
       if (!el) return;
+      // Destructive actions release without the playful elastic bounce.
+      const calm = el.dataset.motion === "calm";
       gsap.to(el, {
         scale: 1,
-        duration: 0.35,
-        ease: "back.out(2.5)",
+        duration: calm ? 0.2 : 0.35,
+        ease: calm ? EASE_STATE : "back.out(2.5)",
         overwrite: "auto",
         onComplete: () => gsap.set(el, { clearProps: "transform" }),
       });

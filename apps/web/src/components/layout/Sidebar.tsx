@@ -104,6 +104,7 @@ export function Sidebar({ items, className, onNavigate }: SidebarProps) {
         <button
           type="button"
           onClick={handleSignOut}
+          data-motion="calm"
           className="transition-state mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-white/70 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald"
         >
           <LogOut className="size-4" aria-hidden="true" />

@@ -1,5 +1,6 @@
-import type { ComponentProps } from "react";
+import { useRef, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import { EASE_ENTER, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
@@ -14,7 +15,24 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
 }
 
 export function TableBody({ className, ...props }: ComponentProps<"tbody">) {
-  return <tbody data-slot="table-body" className={cn("[&_tr:last-child]:border-0", className)} {...props} />;
+  const ref = useRef<HTMLTableSectionElement>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const rows = ref.current ? Array.from(ref.current.children) : [];
+      if (rows.length === 0) return;
+      // Opacity-only (transform on <tr> is unreliable cross-browser).
+      gsap.fromTo(
+        rows,
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.4, ease: EASE_ENTER, stagger: 0.03, clearProps: "all" },
+      );
+    },
+    { scope: ref },
+  );
+
+  return <tbody ref={ref} data-slot="table-body" className={cn("[&_tr:last-child]:border-0", className)} {...props} />;
 }
 
 export function TableFooter({ className, ...props }: ComponentProps<"tfoot">) {
