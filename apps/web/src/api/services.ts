@@ -48,6 +48,17 @@ function cap(value: string | null | undefined): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+/** Title-case a backend grade/attendance status: "draft" -> "Draft". */
+function capStatus(value: string | null | undefined): string {
+  return cap(value) || "Draft";
+}
+
+/** Full name from a backend student row (snake_case). */
+function studentName(row: any): string {
+  if (!row) return "";
+  return row.full_name ?? `${row.first_name ?? ""} ${row.last_name ?? ""}`.trim() ?? "";
+}
+
 /** Map backend level/name to frontend ClassRoom level. */
 function mapLevel(backendLevel: string | null | undefined, name: string | null | undefined): ClassRoom["level"] {
   const n = (name || "").toLowerCase();
@@ -79,6 +90,33 @@ function mapPaymentChannel(value: string | null | undefined): PaymentChannel {
   if (v.includes("transfer")) return "Paystack Transfer";
   if (v.includes("bank")) return "Bank Transfer";
   return "Paystack Card";
+}
+
+/* Resolve display names to backend numeric IDs for write operations. */
+
+async function resolveClassId(className: string): Promise<number | null> {
+  const rows = await getList(`/classes/?page_size=100&search=${encodeURIComponent(className)}`);
+  const match = rows.find((r: any) => r.name === className) ?? rows[0];
+  return match ? Number(match.id) : null;
+}
+
+async function resolveSubjectId(subjectName: string): Promise<number | null> {
+  const rows = await getList(`/subjects/?page_size=100&search=${encodeURIComponent(subjectName)}`);
+  const match = rows.find((r: any) => r.name === subjectName) ?? rows[0];
+  return match ? Number(match.id) : null;
+}
+
+function mapClass(row: any): ClassRoom {
+  return {
+    id: String(row.id),
+    name: row.name ?? "",
+    level: mapLevel(row.level, row.name),
+    studentCount: Number(row.student_count ?? 0),
+    classTeacherId: row.class_teacher_id != null ? String(row.class_teacher_id) : "",
+    subjects: Array.isArray(row.subjects)
+      ? row.subjects.map((s: any) => ({ subject: s.subject, teacherId: String(s.teacher_id) }))
+      : [],
+  };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -175,13 +213,15 @@ export async function listStudents(): Promise<Student[]> {
 }
 
 export async function enrollStudent(input: EnrollStudentInput): Promise<Student> {
+  const classId = await resolveClassId(input.className);
+  if (!classId) throw new Error(`Class "${input.className}" not found.`);
   const created = await api.post<any>("/students/", {
     first_name: input.firstName,
     last_name: input.lastName,
-    date_of_birth: "",
+    date_of_birth: null,
     gender: input.gender,
     medical_notes: input.medicalNotes,
-    class_id: Number(input.className.match(/\d+/)?.[0]) || 1,
+    class_id: classId,
     parent: {
       email: input.parentEmail,
       first_name: input.parentName.split(" ")[0] || input.parentName,
@@ -222,9 +262,10 @@ export async function updateStudent(
   id: string,
   values: { className: string; parentName: string; parentPhone: string },
 ): Promise<Student> {
-  const row = await api.patch<any>(`/students/${id}/`, {
-    class_id: Number(values.className.match(/\d+/)?.[0]) || 1,
-  });
+  const body: Record<string, unknown> = {};
+  const classId = await resolveClassId(values.className);
+  if (classId) body.class_id = classId;
+  const row = await api.patch<any>(`/students/${id}/`, body);
   return mapStudent(row);
 }
 
@@ -272,12 +313,17 @@ export interface AddTeacherInput {
 }
 
 export async function addTeacher(input: AddTeacherInput): Promise<Teacher> {
+  const subjectIds: number[] = [];
+  const subjectId = await resolveSubjectId(input.primarySubject);
+  if (subjectId) subjectIds.push(subjectId);
+  const classTeacherId = input.assignedClass ? await resolveClassId(input.assignedClass) : null;
   const created = await api.post<any>("/teachers/", {
     email: input.email,
     first_name: input.fullName.split(" ")[0] || input.fullName,
     last_name: input.fullName.split(" ").slice(1).join(" ") || "",
     salary: String(input.salary),
-    subject_ids: [], // resolved server-side by primary subject if needed
+    subject_ids: subjectIds,
+    class_teacher_id: classTeacherId,
   });
   return {
     id: String(created.id),
@@ -285,8 +331,8 @@ export async function addTeacher(input: AddTeacherInput): Promise<Teacher> {
     initials: initialsOf(created.full_name || input.fullName),
     email: created.email,
     primarySubject: input.primarySubject,
-    subjects: [input.primarySubject],
-    classTeacherOf: null,
+    subjects: input.primarySubject ? [input.primarySubject] : [],
+    classTeacherOf: input.assignedClass,
     status: "Active",
     yearsAtSchool: 0,
   };
@@ -311,16 +357,7 @@ export interface AssignTeacherInput {
 
 export async function listClasses(): Promise<ClassRoom[]> {
   const rows = await getList("/classes/?page_size=100");
-  return rows.map((row: any) => ({
-    id: String(row.id),
-    name: row.name ?? "",
-    level: mapLevel(row.level, row.name),
-    studentCount: Number(row.student_count ?? 0),
-    classTeacherId: row.class_teacher_id != null ? String(row.class_teacher_id) : "",
-    subjects: Array.isArray(row.subjects)
-      ? row.subjects.map((s: any) => ({ subject: s.subject, teacherId: String(s.teacher_id) }))
-      : [],
-  }));
+  return rows.map(mapClass);
 }
 
 export async function createClass(input: CreateClassInput): Promise<ClassRoom> {
@@ -332,32 +369,27 @@ export async function createClass(input: CreateClassInput): Promise<ClassRoom> {
     capacity: 40,
     class_teacher_id: input.classTeacherId ? Number(input.classTeacherId) : null,
   });
-  return {
-    id: String(created.id),
-    name: created.name,
-    level: input.level,
-    studentCount: Number(created.student_count ?? 0),
-    classTeacherId: created.class_teacher_id != null ? String(created.class_teacher_id) : "",
-    subjects: Array.isArray(created.subjects)
-      ? created.subjects.map((s: any) => ({ subject: s.subject, teacherId: String(s.teacher_id) }))
-      : [],
-  };
+  return mapClass(created);
 }
 
 export async function assignTeacher(input: AssignTeacherInput): Promise<ClassRoom> {
-  const created = await api.post<any>("/class-subjects/", {
-    class_id: Number(input.className.match(/\d+/)?.[0]) || 1,
-    subject_id: Number(input.subject.match(/\d+/)?.[0]) || 1,
-    teacher_id: Number(input.teacherId.match(/\d+/)?.[0]) || 1,
+  const classId = await resolveClassId(input.className);
+  if (!classId) throw new Error(`Class "${input.className}" not found.`);
+  const subjectId = await resolveSubjectId(input.subject);
+  if (!subjectId) throw new Error(`Subject "${input.subject}" not found.`);
+  const teacherId = Number(input.teacherId);
+  if (!Number.isFinite(teacherId)) throw new Error("Choose a teacher.");
+
+  await api.post<any>("/class-subjects/", {
+    class_id: classId,
+    subject_id: subjectId,
+    teacher_id: teacherId,
   });
-  return {
-    id: String(created.school_class ?? created.class_id ?? 1),
-    name: input.className,
-    level: "Junior",
-    studentCount: 0,
-    classTeacherId: input.makeClassTeacher ? input.teacherId : "",
-    subjects: [{ subject: input.subject, teacherId: input.teacherId }],
-  };
+  if (input.makeClassTeacher) {
+    await api.patch<any>(`/classes/${classId}/`, { class_teacher_id: teacherId });
+  }
+  const fresh = await api.get<any>(`/classes/${classId}/`);
+  return mapClass(fresh);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -425,15 +457,18 @@ export async function getFees(): Promise<{
 }
 
 export async function generateInvoices(input: GenerateInvoicesInput): Promise<Invoice[]> {
+  const classId = await resolveClassId(input.className);
+  if (!classId) throw new Error(`Class "${input.className}" not found.`);
   const created = await api.post<any>("/fees/invoices/", {
-    class_id: Number(input.className.match(/\d+/)?.[0]) || 1,
+    class_id: classId,
     term: input.term,
     session: "2025/2026",
+    due_date: input.dueDate || undefined,
   });
   return Array.isArray(created.invoices)
     ? created.invoices.map((inv: any) => ({
         id: String(inv.id),
-        studentId: String(inv.student ?? ""),
+        studentId: String(inv.student_id ?? ""),
         studentName: inv.student_name ?? "",
         className: inv.class_name ?? "",
         term: inv.term ?? "Term 1",
@@ -447,9 +482,7 @@ export async function generateInvoices(input: GenerateInvoicesInput): Promise<In
 }
 
 export async function sendPaymentReminder(invoiceId: string): Promise<{ sent: boolean; invoiceId: string }> {
-  // Backend has no dedicated reminder endpoint; a reminder is a soft nudge.
-  // Mark as queued by touching nothing — return success so the UI flows.
-  await api.post(`/fees/invoices/${invoiceId}/`, {});
+  await api.post(`/fees/invoices/${invoiceId}/remind/`, {});
   return { sent: true, invoiceId };
 }
 
@@ -471,29 +504,55 @@ export async function listResultSubmissions(): Promise<{
   submissions: ClassSubmission[];
   locked: boolean;
 }> {
-  const classes = await getList("/classes/?page_size=100");
-  const submissions: ClassSubmission[] = classes.map((row: any) => ({
-    className: row.name,
-    studentCount: Number(row.student_count ?? 0),
-    submittedCount: 0,
-    totalSubjects: Array.isArray(row.subjects) ? row.subjects.length : 0,
-    submittedBy: row.class_teacher_name ?? "",
-    awaitingSubject: undefined,
-    approved: false,
-  }));
-  return { submissions, locked: false };
+  const [classes, grades] = await Promise.all([
+    getList("/classes/?page_size=100"),
+    getList("/grades/?page_size=100&term=Term 1"),
+  ]);
+  const gradesByClass = new Map<number, any[]>();
+  for (const g of grades) {
+    const classId = Number(g.class_id);
+    const list = gradesByClass.get(classId) ?? [];
+    list.push(g);
+    gradesByClass.set(classId, list);
+  }
+  const submissions: ClassSubmission[] = classes.map((row: any) => {
+    const classGrades = gradesByClass.get(Number(row.id)) ?? [];
+    const subjectIds = new Set(classGrades.map((g: any) => g.subject_id));
+    const submittedSubjectIds = new Set(
+      classGrades.filter((g: any) => g.status && g.status !== "draft").map((g: any) => g.subject_id),
+    );
+    const approved = classGrades.some((g: any) => g.status === "published" || g.status === "locked");
+    const submittedBy = classGrades.find((g: any) => g.teacher_name)?.teacher_name ?? "";
+    return {
+      className: row.name,
+      studentCount: Number(row.student_count ?? 0),
+      submittedCount: submittedSubjectIds.size,
+      totalSubjects: Array.isArray(row.subjects) ? row.subjects.length : subjectIds.size,
+      submittedBy,
+      awaitingSubject: undefined,
+      approved,
+    };
+  });
+  const locked = grades.some((g: any) => g.status === "locked");
+  return { submissions, locked };
 }
 
 export async function approveSubmission(className: string): Promise<ClassSubmission> {
-  return {
-    className,
-    studentCount: 0,
-    submittedCount: 0,
-    totalSubjects: 0,
-    submittedBy: "",
-    awaitingSubject: undefined,
-    approved: true,
-  };
+  const classId = await resolveClassId(className);
+  if (!classId) throw new Error(`Class "${className}" not found.`);
+  await api.post("/grades/publish/", { term: "Term 1", session: "2025/2026", class_id: classId });
+  const { submissions } = await listResultSubmissions();
+  return (
+    submissions.find((s) => s.className === className) ?? {
+      className,
+      studentCount: 0,
+      submittedCount: 0,
+      totalSubjects: 0,
+      submittedBy: "",
+      awaitingSubject: undefined,
+      approved: true,
+    }
+  );
 }
 
 export async function publishAndLockResults(): Promise<{ locked: boolean }> {
@@ -514,7 +573,33 @@ export async function getTimetable(): Promise<TimetableSlot[]> {
 }
 
 export async function saveTimetable(slots: TimetableSlot[]): Promise<TimetableSlot[]> {
-  const created = await api.post<any>("/timetable/", { entries: slots.map((s) => ({ ...s })) });
+  const [classes, subjects] = await Promise.all([
+    getList("/classes/?page_size=100"),
+    getList("/subjects/?page_size=100"),
+  ]);
+  const classByName = new Map<string, number>(classes.map((c: any) => [c.name, Number(c.id)]));
+  const subjectByName = new Map<string, number>(subjects.map((s: any) => [s.name, Number(s.id)]));
+
+  const entries = slots.map((s) => {
+    const classId = classByName.get(s.className);
+    const subjectId = subjectByName.get(s.subject);
+    const teacherId = Number(s.teacherId);
+    if (classId == null || subjectId == null || !Number.isFinite(teacherId)) return null;
+    const entry: Record<string, unknown> = {
+      class_id: classId,
+      subject_id: subjectId,
+      teacher_id: teacherId,
+      day: s.day,
+      period: s.period,
+    };
+    const numericId = Number(s.id);
+    if (Number.isFinite(numericId)) entry.id = numericId;
+    return entry;
+  });
+  if (entries.some((e) => e === null)) {
+    throw new Error("Timetable contains an unresolvable class, subject, or teacher.");
+  }
+  const created = await api.post<any>("/timetable/", { entries });
   return Array.isArray(created.entries)
     ? created.entries.map((e: any) => ({
         id: String(e.id),
@@ -633,6 +718,12 @@ export interface TeacherDashboard {
 
 export async function getTeacherDashboard(): Promise<TeacherDashboard> {
   const me = await api.get<any>("/teachers/me/");
+  const classTeacherOf =
+    typeof me.class_teacher_of === "string"
+      ? me.class_teacher_of
+      : Array.isArray(me.class_teacher_of) && me.class_teacher_of[0]
+        ? me.class_teacher_of[0].name
+        : null;
   const teacher: Teacher = {
     id: String(me.id),
     name: me.full_name ?? "",
@@ -640,7 +731,7 @@ export async function getTeacherDashboard(): Promise<TeacherDashboard> {
     email: me.email,
     primarySubject: (Array.isArray(me.subjects) && me.subjects[0]?.name) || "",
     subjects: Array.isArray(me.subjects) ? me.subjects.map((s: any) => s.name) : [],
-    classTeacherOf: (Array.isArray(me.class_teacher_of) && me.class_teacher_of[0]?.name) || null,
+    classTeacherOf,
     status: "Active",
     yearsAtSchool: 0,
   };
@@ -677,12 +768,23 @@ export interface AttendanceRosterRow {
 }
 
 export async function listAttendance(className: string, date: string): Promise<AttendanceRosterRow[]> {
-  const rows = await getList(`/attendance/?class_id=${Number(className.match(/\d+/)?.[0]) || 1}&date=${date}`);
-  return rows.map((row: any) => ({
-    studentId: String(row.student ?? row.student_id ?? ""),
-    fullName: row.student_name ?? "",
-    admissionNo: row.admission_no ?? "",
-    status: (row.status ?? "Present") as AttendanceStatus,
+  const classId = await resolveClassId(className);
+  if (!classId) return [];
+  const [roster, records] = await Promise.all([
+    getList(`/students/?class_id=${classId}&page_size=100&status=active`),
+    getList(`/attendance/?class_id=${classId}&date=${date}&page_size=100`),
+  ]);
+  const statusByStudent = new Map<string, AttendanceStatus>(
+    records.map((row: any) => [
+      String(row.student_id ?? row.student ?? ""),
+      (row.status ?? "Present") as AttendanceStatus,
+    ]),
+  );
+  return roster.map((student: any) => ({
+    studentId: String(student.id),
+    fullName: studentName(student),
+    admissionNo: student.admission_no ?? "",
+    status: statusByStudent.get(String(student.id)) ?? "Present",
   }));
 }
 
@@ -691,8 +793,10 @@ export async function submitAttendance(
   date: string,
   statuses: Record<string, AttendanceStatus>,
 ): Promise<{ saved: boolean; className: string; date: string }> {
+  const classId = await resolveClassId(className);
+  if (!classId) throw new Error(`Class "${className}" not found.`);
   await api.post("/attendance/", {
-    class_id: Number(className.match(/\d+/)?.[0]) || 1,
+    class_id: classId,
     date,
     records: Object.entries(statuses).map(([studentId, status]) => ({
       student_id: Number(studentId),
@@ -716,26 +820,31 @@ export async function getGradeSheet(
   subject: string,
   term: string,
 ): Promise<{ rows: GradeSheetRow[]; status: string; updatedAt: string | null; locked: boolean }> {
-  const rows = await getList(
-    `/grades/?class_id=${Number(className.match(/\d+/)?.[0]) || 1}&subject_id=${Number(subject.match(/\d+/)?.[0]) || 1}&term=${term}`,
-  );
+  const [classId, subjectId] = await Promise.all([resolveClassId(className), resolveSubjectId(subject)]);
+  if (!classId) return { rows: [], status: "Draft", updatedAt: null, locked: false };
+  if (!subjectId) throw new Error(`Subject "${subject}" not found.`);
+  const [roster, grades] = await Promise.all([
+    getList(`/students/?class_id=${classId}&page_size=100&status=active`),
+    getList(`/grades/?class_id=${classId}&subject_id=${subjectId}&term=${encodeURIComponent(term)}&page_size=100`),
+  ]);
+  const gradeByStudent = new Map<string, any>(grades.map((g: any) => [String(g.student_id), g]));
+  const rows = roster.map((student: any) => {
+    const grade = gradeByStudent.get(String(student.id));
+    return {
+      studentId: String(student.id),
+      fullName: studentName(student),
+      admissionNo: student.admission_no ?? "",
+      ca1: Number(grade?.ca1 ?? 0),
+      ca2: Number(grade?.ca2 ?? 0),
+      exam: Number(grade?.exam ?? 0),
+    };
+  });
   return {
-    rows: rows.map((row: any) => ({
-      studentId: String(row.student ?? row.student_id ?? ""),
-      fullName: row.student_name ?? "",
-      admissionNo: row.admission_no ?? "",
-      ca1: Number(row.ca1 ?? 0),
-      ca2: Number(row.ca2 ?? 0),
-      exam: Number(row.exam ?? 0),
-    })),
-    status: rowStatus(rows[0]) ?? "Draft",
+    rows,
+    status: capStatus(grades[0]?.status),
     updatedAt: null,
-    locked: false,
+    locked: grades.some((g: any) => g.status === "locked" || g.status === "published"),
   };
-}
-
-function rowStatus(row: any): string | undefined {
-  return row?.status;
 }
 
 export async function saveGradeSheet(
@@ -745,9 +854,12 @@ export async function saveGradeSheet(
   rows: GradeSheetRow[],
   status: string,
 ): Promise<{ saved: boolean; status: string; updatedAt: string }> {
+  const [classId, subjectId] = await Promise.all([resolveClassId(className), resolveSubjectId(subject)]);
+  if (!classId) throw new Error(`Class "${className}" not found.`);
+  if (!subjectId) throw new Error(`Subject "${subject}" not found.`);
   await api.post("/grades/", {
-    subject_id: Number(subject.match(/\d+/)?.[0]) || 1,
-    class_id: Number(className.match(/\d+/)?.[0]) || 1,
+    subject_id: subjectId,
+    class_id: classId,
     term,
     session: "2025/2026",
     records: rows.map((r) => ({
@@ -757,6 +869,14 @@ export async function saveGradeSheet(
       exam: r.exam,
     })),
   });
+  if (status === "Submitted") {
+    await api.post("/grades/submit/", {
+      subject_id: subjectId,
+      class_id: classId,
+      term,
+      session: "2025/2026",
+    });
+  }
   return { saved: true, status, updatedAt: new Date().toISOString() };
 }
 
@@ -770,17 +890,33 @@ export interface TeacherMessage {
 }
 
 export async function listTeacherMessages(): Promise<TeacherMessage[]> {
-  return [];
+  const rows = await getList("/announcements/?page_size=100");
+  return rows.map((row: any) => ({
+    id: String(row.id),
+    className: row.class_name ?? "Whole School",
+    title: row.title ?? "",
+    body: row.body ?? "",
+    recipients: Number(row.recipient_count ?? row.recipients ?? 0),
+    sentAt: row.created_at ?? row.sent_at ?? "",
+  }));
 }
 
 export async function sendTeacherMessage(input: { className: string; title: string; body: string }): Promise<TeacherMessage> {
-  return {
-    id: String(Date.now()),
-    className: input.className,
+  const classId = await resolveClassId(input.className);
+  if (!classId) throw new Error(`Class "${input.className}" not found.`);
+  const created = await api.post<any>("/announcements/", {
     title: input.title,
     body: input.body,
-    recipients: 0,
-    sentAt: new Date().toISOString().slice(0, 10),
+    audience: "specific_class",
+    class_id: classId,
+  });
+  return {
+    id: String(created.id),
+    className: created.class_name ?? input.className,
+    title: created.title,
+    body: created.body,
+    recipients: Number(created.recipient_count ?? created.recipients ?? 0),
+    sentAt: created.created_at ?? new Date().toISOString(),
   };
 }
 
@@ -789,24 +925,28 @@ export async function getTeacherSchedule(): Promise<{
   classes: ClassRoom[];
   teacher: Teacher;
 }> {
-  const [slots, classes, teachers] = await Promise.all([
+  const [me, slots, classes] = await Promise.all([
+    api.get<any>("/teachers/me/"),
     getList("/timetable/?page_size=100"),
     getList("/classes/?page_size=100"),
-    getList("/teachers/?page_size=100"),
   ]);
-  const teacher: Teacher = teachers[0]
-    ? {
-        id: String(teachers[0].id),
-        name: teachers[0].full_name ?? "",
-        initials: initialsOf(teachers[0].full_name ?? ""),
-        email: teachers[0].email ?? "",
-        primarySubject: "",
-        subjects: [],
-        classTeacherOf: null,
-        status: "Active",
-        yearsAtSchool: 0,
-      }
-    : { id: "", name: "", initials: "", email: "", primarySubject: "", subjects: [], classTeacherOf: null, status: "Active", yearsAtSchool: 0 };
+  const classTeacherOf =
+    typeof me.class_teacher_of === "string"
+      ? me.class_teacher_of
+      : Array.isArray(me.class_teacher_of) && me.class_teacher_of[0]
+        ? me.class_teacher_of[0].name
+        : null;
+  const teacher: Teacher = {
+    id: String(me.id ?? ""),
+    name: me.full_name ?? "",
+    initials: initialsOf(me.full_name ?? ""),
+    email: me.email ?? "",
+    primarySubject: (Array.isArray(me.subjects) && me.subjects[0]?.name) || "",
+    subjects: Array.isArray(me.subjects) ? me.subjects.map((s: any) => s.name) : [],
+    classTeacherOf,
+    status: "Active",
+    yearsAtSchool: 0,
+  };
   return {
     slots: slots.map((s: any) => ({
       id: String(s.id),
@@ -835,7 +975,16 @@ export async function getTeacherSchedule(): Promise<{
 export async function getParentChildren(): Promise<ParentChild[]> {
   const me = await api.get<any>("/users/me/");
   const children = Array.isArray(me.children) ? me.children : [];
-  return children.map((child: any) => mapParentChild(child));
+  const enriched = await Promise.all(
+    children.map(async (child: any) => {
+      try {
+        return await getParentChild(String(child.id));
+      } catch {
+        return mapParentChild(child);
+      }
+    }),
+  );
+  return enriched;
 }
 
 function mapParentChild(child: any): ParentChild {
@@ -845,9 +994,9 @@ function mapParentChild(child: any): ParentChild {
     className: child.class_name ?? "",
     admissionNo: child.admission_no ?? "",
     attendanceRate: Number(child.attendance_rate ?? 0),
-    presentDays: Number(child.present_days ?? 0),
-    absentDays: Number(child.absent_days ?? 0),
-    lateDays: Number(child.late_days ?? 0),
+    presentDays: Number(child.present_days ?? child.present ?? 0),
+    absentDays: Number(child.absent_days ?? child.absent ?? 0),
+    lateDays: Number(child.late_days ?? child.late ?? 0),
     average: Number(child.average_score ?? 0),
     grade: (child.grade ?? "A") as GradeLetter,
     position: Number(child.position ?? 0),
@@ -866,27 +1015,47 @@ export async function getParentChild(id: string): Promise<ParentChild> {
   const row = await api.get<any>(`/students/${id}/`);
   const tabs = row.tabs ?? {};
   const overview = tabs.overview ?? row;
+  const attendance = tabs.attendance ?? {};
+  const results = tabs.results ?? {};
   const fees = tabs.fees ?? {};
+  const invoices: any[] = Array.isArray(fees.invoices) ? fees.invoices : [];
+  const primaryInvoice = invoices[0] ?? null;
   return {
     studentId: String(overview.id ?? id),
     label: overview.full_name ?? "",
     className: overview.class_name ?? "",
     admissionNo: overview.admission_no ?? "",
-    attendanceRate: Number(tabs.attendance?.attendance_rate ?? 0),
-    presentDays: Number(tabs.attendance?.present_days ?? 0),
-    absentDays: Number(tabs.attendance?.absent_days ?? 0),
-    lateDays: Number(tabs.attendance?.late_days ?? 0),
-    average: Number(tabs.results?.average ?? 0),
-    grade: (tabs.results?.grade ?? "A") as GradeLetter,
-    position: Number(tabs.results?.position ?? 0),
-    classSize: Number(tabs.results?.class_size ?? 0),
-    invoiceId: "",
-    feeStatus: mapFeeStatus(overview.fee_status),
-    amountDue: Number(fees.balance ?? overview.fee_balance ?? 0),
-    dueDate: "",
-    feeBreakdown: [],
-    results: [],
-    attendanceLog: [],
+    attendanceRate: Number(attendance.attendance_rate ?? 0),
+    presentDays: Number(attendance.present ?? 0),
+    absentDays: Number(attendance.absent ?? 0),
+    lateDays: Number(attendance.late ?? 0),
+    average: Number(results.average ?? 0),
+    grade: (results.grade ?? "A") as GradeLetter,
+    position: Number(results.position ?? 0),
+    classSize: Number(results.class_size ?? 0),
+    invoiceId: String(primaryInvoice?.id ?? ""),
+    feeStatus: mapFeeStatus(fees.status ?? overview.fee_status),
+    amountDue: Number(fees.balance ?? 0),
+    dueDate: primaryInvoice?.due_date ?? "",
+    feeBreakdown: invoices.map((inv: any) => ({
+      label: `${inv.fee_item ?? "Fee"} — ${inv.term ?? ""}`,
+      amount: Number(inv.total ?? inv.amount ?? 0),
+    })),
+    results: Array.isArray(results.subjects)
+      ? results.subjects.map((s: any) => ({
+          subject: s.subject ?? "",
+          ca: `${s.ca1 ?? 0} + ${s.ca2 ?? 0}`,
+          exam: String(s.exam ?? 0),
+          percent: Number(s.total ?? 0),
+          grade: (s.grade ?? "A") as GradeLetter,
+        }))
+      : [],
+    attendanceLog: Array.isArray(attendance.records)
+      ? attendance.records.map((r: any) => ({
+          date: r.date ?? "",
+          status: (r.status ?? "Present") as AttendanceStatus,
+        }))
+      : [],
   };
 }
 
@@ -934,6 +1103,7 @@ export async function getStudentPortal(studentId: string): Promise<StudentPortal
   const row = await api.get<any>(`/students/${studentId}/`);
   const tabs = row.tabs ?? {};
   const overview = tabs.overview ?? row;
+  const attendance = tabs.attendance ?? {};
   const results = tabs.results ?? {};
   return {
     fullName: overview.full_name ?? "",
@@ -942,23 +1112,39 @@ export async function getStudentPortal(studentId: string): Promise<StudentPortal
     gender: overview.gender === "Male" ? "Male" : "Female",
     parentName: overview.parent_name ?? "",
     parentPhone: overview.parent_phone ?? "",
-    attendanceRate: Number(tabs.attendance?.attendance_rate ?? 0),
-    presentDays: Number(tabs.attendance?.present_days ?? 0),
-    absentDays: Number(tabs.attendance?.absent_days ?? 0),
-    lateDays: Number(tabs.attendance?.late_days ?? 0),
+    attendanceRate: Number(attendance.attendance_rate ?? 0),
+    presentDays: Number(attendance.present ?? 0),
+    absentDays: Number(attendance.absent ?? 0),
+    lateDays: Number(attendance.late ?? 0),
     average: Number(results.average ?? 0),
     grade: (results.grade ?? "A") as GradeLetter,
     position: Number(results.position ?? 0),
     classSize: Number(results.class_size ?? 0),
-    results: [],
-    attendanceLog: [],
+    results: Array.isArray(results.subjects)
+      ? results.subjects.map((s: any) => ({
+          subject: s.subject ?? "",
+          ca1: Number(s.ca1 ?? 0),
+          ca2: Number(s.ca2 ?? 0),
+          exam: Number(s.exam ?? 0),
+          total: Number(s.total ?? 0),
+          grade: (s.grade ?? "A") as GradeLetter,
+          teacher: s.teacher ?? "",
+        }))
+      : [],
+    attendanceLog: Array.isArray(attendance.records)
+      ? attendance.records.map((r: any) => ({
+          date: r.date ?? "",
+          status: (r.status ?? "Present") as AttendanceStatus,
+          note: r.subject ?? undefined,
+        }))
+      : [],
   };
 }
 
 export async function getClassTimetable(className: string): Promise<TimetableSlot[]> {
-  const rows = await getList(
-    `/timetable/?class_id=${Number(className.match(/\d+/)?.[0]) || 1}&page_size=100`,
-  );
+  const classId = await resolveClassId(className);
+  if (!classId) return [];
+  const rows = await getList(`/timetable/?class_id=${classId}&page_size=100`);
   return rows.map((row: any) => ({
     id: String(row.id),
     className: row.class_name ?? "",
@@ -975,15 +1161,15 @@ export async function getClassTimetable(className: string): Promise<TimetableSlo
 
 export async function getSchoolOverview(): Promise<SchoolOverview> {
   const [students, teachers, classes, invoices, payments] = await Promise.all([
-    getList("/students/?page_size=1&is_active=true"),
-    getList("/teachers/?page_size=1"),
-    getList("/classes/?page_size=1"),
+    api.get<{ count: number }>("/students/?page_size=1&is_active=true"),
+    api.get<{ count: number }>("/teachers/?page_size=1"),
+    api.get<{ count: number }>("/classes/?page_size=1"),
     getList("/fees/invoices/?page_size=100"),
     getList("/payments/?page_size=100"),
   ]);
-  const activeStudents = Number((students as any)[0]?.count ?? students.length);
-  const teacherCount = Number((teachers as any)[0]?.count ?? teachers.length);
-  const classCount = Number((classes as any)[0]?.count ?? classes.length);
+  const activeStudents = Number(students.count ?? 0);
+  const teacherCount = Number(teachers.count ?? 0);
+  const classCount = Number(classes.count ?? 0);
 
   const billed = invoices.reduce((sum: number, inv: any) => sum + Number(inv.total ?? inv.amount ?? 0), 0);
   const collected = payments.reduce((sum: number, p: any) => sum + (p.status === "paid" ? Number(p.amount ?? 0) : 0), 0);

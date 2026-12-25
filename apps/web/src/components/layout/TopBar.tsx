@@ -88,7 +88,7 @@ export function TopBar({ onOpenMenu, className }: TopBarProps) {
         >
           <Bell className="size-5" />
           {unreadCount > 0 ? (
-            <span className="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-bold leading-4 text-[#451a03]">
+            <span className="animate-pop-in absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-bold leading-4 text-[#451a03]">
               {unreadCount}
             </span>
           ) : null}

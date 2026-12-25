@@ -56,9 +56,9 @@ import { cn, formatNaira, gradeForScore, initialsOf, ordinal } from "@/lib/utils
 import type { Student } from "@/types";
 
 const CLASS_FEE: Record<string, number> = {
-  "Primary 5A": 110000,
+  "JSS 1A": 125000,
   "JSS 2A": 125000,
-  "SS 1B": 145000,
+  "SS1A": 145000,
 };
 const BUS_FEE = 30000;
 
@@ -67,7 +67,7 @@ const FEE_PLANS = ["Day Student — Term 1 Tuition", "Day Student + School Bus"]
 const enrollSchema = z.object({
   lastName: z.string().trim().min(2, "Surname must be at least 2 characters."),
   firstName: z.string().trim().min(2, "First name must be at least 2 characters."),
-  className: z.enum(["JSS 2A", "SS 1B", "Primary 5A"]),
+  className: z.enum(STUDENT_CLASSES),
   gender: z.enum(["Female", "Male"]),
   parentName: z.string().trim().min(2, "Parent or guardian name is required."),
   parentPhone: z
@@ -83,7 +83,7 @@ const enrollSchema = z.object({
 type EnrollValues = z.infer<typeof enrollSchema>;
 
 const editSchema = z.object({
-  className: z.enum(["JSS 2A", "SS 1B", "Primary 5A"]),
+  className: z.enum(STUDENT_CLASSES),
   parentName: z.string().trim().min(2, "Guardian name is required."),
   parentPhone: z.string().trim().min(7, "Enter a valid phone number."),
 });

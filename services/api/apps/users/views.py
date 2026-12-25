@@ -40,7 +40,7 @@ class LoginView(APIView):
             serializer.validated_data["password"],
         )
         return ok(
-            {**tokens, "user": UserAuthSerializer(user).data},
+            {**tokens, "user": UserMeSerializer(user).data},
             message="Login successful.",
         )
 

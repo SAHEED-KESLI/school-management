@@ -30,17 +30,37 @@ import {
 import { clamp, cn, gradeForScore, ordinal } from "@/lib/utils";
 import type { GradeSheetStatus } from "@/types";
 
-const CLASS_OPTIONS = ["JSS 2A", "SS 1B"] as const;
-
 function termNameFromOption(option: string): string {
   return option.startsWith("Term 1") ? "Term 1" : "Term 2";
 }
 
+const FALLBACK_CLASSES = ["JSS 2A", "JSS 1A", "SS1A"];
+
 export default function TeacherGradesPage() {
   const { toast } = useToast();
 
-  const [className, setClassName] = useState<string>(CLASS_OPTIONS[0]);
-  const [subject, setSubject] = useState<string>("Basic Science");
+  const classesQuery = useQuery({
+    queryKey: ["classes"],
+    queryFn: () => mockApi.listClasses(),
+  });
+
+  const subjectsQuery = useQuery({
+    queryKey: ["subjects"],
+    queryFn: () => mockApi.listSubjects(),
+  });
+
+  const classOptions = useMemo(() => {
+    const names = (classesQuery.data ?? []).map((item) => item.name);
+    return names.length > 0 ? names : FALLBACK_CLASSES;
+  }, [classesQuery.data]);
+
+  const subjectOptions = useMemo(() => {
+    const names = (subjectsQuery.data ?? []).map((item) => item.name);
+    return names.length > 0 ? names : [...SUBJECT_OPTIONS];
+  }, [subjectsQuery.data]);
+
+  const [className, setClassName] = useState<string>(classOptions[0]);
+  const [subject, setSubject] = useState<string>(subjectOptions[0] ?? "Basic Science");
   const [termOption, setTermOption] = useState<string>(TERM_OPTIONS[0]);
   const term = termNameFromOption(termOption);
 
@@ -179,7 +199,7 @@ export default function TeacherGradesPage() {
                 <SelectValue placeholder="Choose class" />
               </SelectTrigger>
               <SelectContent>
-                {CLASS_OPTIONS.map((name) => (
+                {classOptions.map((name) => (
                   <SelectItem key={name} value={name}>
                     {name}
                   </SelectItem>
@@ -194,7 +214,7 @@ export default function TeacherGradesPage() {
                 <SelectValue placeholder="Choose subject" />
               </SelectTrigger>
               <SelectContent>
-                {SUBJECT_OPTIONS.map((name) => (
+                {subjectOptions.map((name) => (
                   <SelectItem key={name} value={name}>
                     {name}
                   </SelectItem>
@@ -252,7 +272,7 @@ export default function TeacherGradesPage() {
         />
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="motion-stagger space-y-3">
             {computed.map(({ row, total, grade, rank }) => (
               <li key={row.studentId}>
                 <Card className={cn("p-4", locked && "bg-muted/25")}>

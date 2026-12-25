@@ -1,7 +1,7 @@
 """Read selectors for students + student profile tabs (overview/attendance/results/fees)."""
 from decimal import Decimal
 
-from django.db.models import Avg, DecimalField, Q, Sum, Value
+from django.db.models import Avg, Count, DecimalField, IntegerField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
 from apps.attendance.models import Attendance
@@ -12,6 +12,34 @@ from apps.grades.utils import grade_for_total
 from apps.users.models import Parent
 
 from .models import Student
+
+
+def _attendance_count(status: str):
+    """Subquery: number of attendance records of `status` for a student."""
+    return Coalesce(
+        Subquery(
+            Attendance.objects.filter(student_id=OuterRef("pk"), status=status)
+            .values("student_id")
+            .annotate(n=Count("id"))
+            .values("n")
+        ),
+        Value(0),
+        output_field=IntegerField(),
+    )
+
+
+def _average_score():
+    """Subquery: mean total across a student's published/locked grades."""
+    return Coalesce(
+        Subquery(
+            Grade.objects.filter(student_id=OuterRef("pk"), status__in=["published", "locked"])
+            .values("student_id")
+            .annotate(avg=Avg("total"))
+            .values("avg")
+        ),
+        Value(Decimal("0.00")),
+        output_field=DecimalField(max_digits=5, decimal_places=2),
+    )
 
 
 def _base_students_queryset():
@@ -28,6 +56,11 @@ def _base_students_queryset():
                 Value(Decimal("0.00")),
                 output_field=DecimalField(max_digits=12, decimal_places=2),
             ),
+            present_days=_attendance_count("Present"),
+            absent_days=_attendance_count("Absent"),
+            late_days=_attendance_count("Late"),
+            excused_days=_attendance_count("Excused"),
+            average_score=_average_score(),
         )
         .order_by("id")
     )

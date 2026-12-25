@@ -126,6 +126,37 @@ def generate_term_invoices(actor, data: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Payment reminder
+# ---------------------------------------------------------------------------
+@transaction.atomic
+def send_payment_reminder(actor, invoice: Invoice) -> dict:
+    """Admin nudge: notify the student's parent about an outstanding invoice."""
+    if actor.role != "admin":
+        raise PermissionDenied("Only admins can send payment reminders.")
+    student = invoice.student
+    parent_user = (
+        student.parent.user if student.parent_id and student.parent else None
+    )
+    if parent_user is not None:
+        Notification.objects.create(
+            user=parent_user,
+            title="Fee payment reminder",
+            body=(
+                f"Reminder: {invoice.term} fee of NGN {float(invoice.balance):,.2f} "
+                f"for {student.full_name} is due on {invoice.due_date:%d %b %Y}. "
+                f"Please make payment via the parent portal."
+            ),
+            type=Notification.TYPE_PAYMENT,
+            is_read=False,
+        )
+    return {
+        "sent": True,
+        "invoice_id": invoice.id,
+        "notified": parent_user is not None,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Paystack payment initialization
 # ---------------------------------------------------------------------------
 def _generate_unique_reference() -> str:

@@ -83,7 +83,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             >
               <span
                 className={cn(
-                  "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
+                  "animate-pop-in mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
                   item.variant === "success" && "bg-emerald-soft text-[#047857]",
                   item.variant === "error" && "bg-danger-soft text-destructive",
                   item.variant === "info" && "bg-navy-soft text-navy",

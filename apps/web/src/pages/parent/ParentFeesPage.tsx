@@ -328,7 +328,7 @@ export default function ParentFeesPage() {
             <>
               <div className="flex flex-col items-center text-center">
                 <span
-                  className="flex size-16 items-center justify-center rounded-full bg-emerald-soft text-[#047857]"
+                  className="animate-pop-in flex size-16 items-center justify-center rounded-full bg-emerald-soft text-[#047857]"
                   aria-hidden="true"
                 >
                   <CheckCircle2 className="size-9" />

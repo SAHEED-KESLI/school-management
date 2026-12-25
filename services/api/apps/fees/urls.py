@@ -8,6 +8,7 @@ from .views import (
     FeeItemListCreateView,
     InvoiceDetailView,
     InvoiceListCreateView,
+    InvoiceRemindView,
     PaymentInitiateView,
     PaymentListView,
     PaymentReceiptView,
@@ -28,6 +29,8 @@ urlpatterns = [
     *api_route("invoices/", InvoiceListCreateView.as_view(), name="invoices-alias"),
     *api_route("fees/invoices/<int:pk>/", InvoiceDetailView.as_view(), name="fees-invoice-detail"),
     *api_route("invoices/<int:pk>/", InvoiceDetailView.as_view(), name="invoices-detail-alias"),
+    *api_route("fees/invoices/<int:pk>/remind/", InvoiceRemindView.as_view(), name="fees-invoice-remind"),
+    *api_route("invoices/<int:pk>/remind/", InvoiceRemindView.as_view(), name="invoices-remind-alias"),
     # Payments
     *api_route("fees/payments/initiate/", PaymentInitiateView.as_view(), name="fees-payments-initiate"),
     *api_route("fees/payments/webhook/", PaymentWebhookView.as_view(), name="fees-payments-webhook"),

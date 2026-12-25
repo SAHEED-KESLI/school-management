@@ -56,6 +56,7 @@ RUN python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-# Migrate on boot, optionally seed the demo dataset, then start gunicorn.
+# Migrate on boot, bootstrap the admin + school + curriculum catalog, then start
+# gunicorn. Optional demo data (SEED_DEMO_DATA=true) is opt-in and OFF by default.
 # Render provides $PORT; locally it falls back to 8000.
-CMD ["sh", "-c", "python manage.py migrate --noinput && if [ \"${SEED_DEMO_DATA:-true}\" = \"true\" ]; then python manage.py seed_demo; fi && exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py bootstrap && if [ \"${SEED_DEMO_DATA:-false}\" = \"true\" ]; then python manage.py seed_demo; fi && exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120"]

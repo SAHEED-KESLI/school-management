@@ -123,6 +123,19 @@ class InvoiceDetailView(APIView):
         )
 
 
+class InvoiceRemindView(APIView):
+    """POST /fees/invoices/<pk>/remind/ - Admin sends a payment reminder."""
+
+    permission_classes = [IsAdmin]
+
+    def post(self, request, pk: int):
+        invoice = selectors.get_invoice_by_id(pk)
+        if invoice is None:
+            raise NotFound("Invoice not found.")
+        result = services.send_payment_reminder(request.user, invoice)
+        return ok(result, message="Payment reminder sent.")
+
+
 class PaymentListView(APIView):
     permission_classes = [AdminParentStudent]
 

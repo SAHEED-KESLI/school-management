@@ -25,7 +25,7 @@ interface StatCardProps {
 export function StatCard({ label, value, hint, icon: Icon, tone = "navy", progress, footer, className }: StatCardProps) {
   const tones = toneClasses[tone];
   return (
-    <Card className={cn("p-4 sm:p-5", className)}>
+    <Card className={cn("motion-fade-up motion-lift p-4 sm:p-5", className)}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
         <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", tones.tile)} aria-hidden="true">

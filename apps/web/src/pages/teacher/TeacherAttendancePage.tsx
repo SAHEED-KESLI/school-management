@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/app/auth-context";
 import { mockApi, STUDENT_CLASSES } from "@/lib/mock";
-import { cn, formatDate, initialsOf } from "@/lib/utils";
+import { cn, formatDate, initialsOf, toDateInputValue } from "@/lib/utils";
 import type { AttendanceStatus } from "@/types";
 
 const STATUS_OPTIONS: AttendanceStatus[] = ["Present", "Absent", "Late", "Excused"];
@@ -43,9 +43,9 @@ const STATUS_ACTIVE: Record<AttendanceStatus, string> = {
 };
 
 const FALLBACK_COUNTS: Record<string, number> = {
+  "JSS 1A": 38,
   "JSS 2A": 38,
-  "SS 1B": 34,
-  "Primary 5A": 32,
+  SS1A: 34,
 };
 
 /** Roster names are "Surname, First" — render initials in first-name order (Bello, Zainab → ZB). */
@@ -61,7 +61,7 @@ export default function TeacherAttendancePage() {
   const queryClient = useQueryClient();
 
   const [className, setClassName] = useState("JSS 2A");
-  const [date, setDate] = useState("2026-12-18");
+  const [date, setDate] = useState(() => toDateInputValue(new Date()));
   const [statuses, setStatuses] = useState<Record<string, AttendanceStatus>>({});
   const [saved, setSaved] = useState<{ className: string; date: string } | null>(null);
 
@@ -287,7 +287,7 @@ export default function TeacherAttendancePage() {
             description="Enroll students into this class from the admin portal before taking attendance."
           />
         ) : (
-          <ul className="space-y-2.5">
+          <ul className="motion-stagger space-y-2.5">
             {roster.map((student) => {
               const current = statuses[student.studentId] ?? student.status;
               return (

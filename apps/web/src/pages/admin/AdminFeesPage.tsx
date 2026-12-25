@@ -52,13 +52,13 @@ interface FeesData {
 type FeesTab = "payments" | "invoices" | "fee-items";
 
 const CLASS_FEE_ITEM: Record<string, string> = {
-  "Primary 5A": "fee-pry",
+  "JSS 1A": "fee-jss",
   "JSS 2A": "fee-jss",
-  "SS 1B": "fee-sss",
+  "SS1A": "fee-sss",
 };
 
 const generateSchema = z.object({
-  className: z.enum(["JSS 2A", "SS 1B", "Primary 5A"]),
+  className: z.enum(STUDENT_CLASSES),
   term: z.enum(["Term 2", "Term 3"]),
   feeItemId: z.string().min(1, "Choose a fee item to bill."),
   dueDate: z.string().min(1, "Choose a due date for the invoices."),

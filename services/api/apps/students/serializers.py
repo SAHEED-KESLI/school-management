@@ -32,6 +32,12 @@ class StudentListSerializer(serializers.ModelSerializer):
     )
     fee_balance = serializers.SerializerMethodField()
     fee_status = serializers.SerializerMethodField()
+    present_days = serializers.IntegerField(read_only=True)
+    absent_days = serializers.IntegerField(read_only=True)
+    late_days = serializers.IntegerField(read_only=True)
+    excused_days = serializers.IntegerField(read_only=True)
+    attendance_rate = serializers.SerializerMethodField()
+    average_score = serializers.DecimalField(max_digits=5, decimal_places=2, read_only=True)
 
     class Meta:
         model = Student
@@ -58,11 +64,26 @@ class StudentListSerializer(serializers.ModelSerializer):
             "fee_paid",
             "fee_balance",
             "fee_status",
+            "present_days",
+            "absent_days",
+            "late_days",
+            "excused_days",
+            "attendance_rate",
+            "average_score",
             "created_at",
         ]
 
     def get_class_name(self, obj: Student):
         return obj.school_class.name if obj.school_class_id and obj.school_class else None
+
+    def get_attendance_rate(self, obj: Student) -> float:
+        present = int(getattr(obj, "present_days", 0) or 0)
+        late = int(getattr(obj, "late_days", 0) or 0)
+        absent = int(getattr(obj, "absent_days", 0) or 0)
+        excused = int(getattr(obj, "excused_days", 0) or 0)
+        total = present + late + absent + excused
+        attended = present + late
+        return round((attended / total) * 100, 1) if total else 0.0
 
     def get_parent_name(self, obj: Student):
         return obj.parent.user.full_name if obj.parent_id and obj.parent else None
