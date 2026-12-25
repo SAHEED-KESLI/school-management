@@ -21,8 +21,7 @@ On first boot the backend runs `python manage.py bootstrap`, which creates only 
 > `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_SCHOOL_NAME`, `BOOTSTRAP_SCHOOL_LOCATION`.
 
 **Everything else — teachers, students, parents, classes, fees, results — is created
-by the admin through the UI.** The old demo seed (`seed_demo`) is opt-in only
-(`SEED_DEMO_DATA=true`), OFF by default.
+by the admin through the UI.** There is no demo/seed dataset.
 
 ### First-run sequence (the "wiring")
 
@@ -198,13 +197,6 @@ First boot auto-runs migrations + `bootstrap`. Then:
 
 1. Sign in as **admin@lighthouse.ng / Admin@12345**.
 2. Run through §0 first-run sequence.
-
-### Optional demo data
-
-```bash
-docker compose exec api python manage.py seed_demo
-# admin@lighthouse.ng, teacher@lighthouse.ng, parent@lighthouse.ng, student@lighthouse.ng — password123
-```
 
 ### Frontend checks
 

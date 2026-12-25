@@ -72,8 +72,3 @@ services:
         sync: false
       - key: PAYSTACK_CALLBACK_URL
         value: "https://lighthouse-schools-ng-j5dp.onrender.com/parent/fees"
-
-      # Optional demo logins + sample data (idempotent). OFF by default — the
-      # boot process runs `manage.py bootstrap` (admin + school + curriculum).
-      - key: SEED_DEMO_DATA
-        value: "false"

@@ -33,13 +33,6 @@ admin@lighthouse.ng / Admin@12345
 
 (Override with `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` / etc.)
 
-Optional demo dataset (opt-in):
-
-```bash
-docker compose exec api python manage.py seed_demo
-# admin@ / teacher@ / parent@ / student@ lighthouse.ng — password123
-```
-
 ## Local dev (no Docker)
 
 ```bash

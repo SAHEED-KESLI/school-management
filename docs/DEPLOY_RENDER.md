@@ -59,7 +59,7 @@ synchronously in the request.
    service. First build takes a few minutes.
 7. Watch the deploy logs. On first boot the container runs:
    - `python manage.py migrate`
-   - `python manage.py seed_demo` (creates demo logins + sample data)
+   - `python manage.py bootstrap` (creates the admin + school + curriculum)
    - `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
 
 > **Service name is global on `onrender.com`.** If `lighthouse-schools-mvp` is
@@ -81,17 +81,14 @@ Useful URLs:
 - Swagger docs: `https://<service-name>.onrender.com/api/docs/`
 - Django admin: `https://<service-name>.onrender.com/django-admin/`
 
-### Demo logins (created by `seed_demo`, password `password123`)
+### Admin sign-in (created by `bootstrap` on first boot)
 
-| Role | Email |
-|------|-------|
-| Admin | `admin@lighthouse.ng` |
-| Teacher | `teacher@lighthouse.ng` |
-| Parent | `parent@lighthouse.ng` |
-| Student | `student@lighthouse.ng` |
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@lighthouse.ng` | `Admin@12345` |
 
-> Change these passwords (or set `SEED_DEMO_DATA=false` after first boot) before
-> sharing the URL publicly.
+> Change this password after first sign-in, or set `BOOTSTRAP_ADMIN_EMAIL` /
+> `BOOTSTRAP_ADMIN_PASSWORD` before the first deploy.
 
 ## Deploy with the Render CLI (already installed on this machine)
 
@@ -211,8 +208,8 @@ non-zero on failure (useful in scripts/CI).
 - **Payments:** Replace the Paystack placeholder keys with real test keys in
   the dashboard. Never mark a payment paid before webhook verification.
 - **Migrations** run automatically on every boot before gunicorn starts.
-- **Seeding** is idempotent (`update_or_create`), so restarts don't duplicate
-  data. It does reset the demo users' passwords to `password123`.
+- **Bootstrapping** is idempotent (`update_or_create`), so restarts don't
+  duplicate the school, admin or curriculum subjects.
 
 ## Optional: Upstash Redis
 
@@ -238,7 +235,7 @@ docker build -t lighthouse-schools .
 ```
 
 ```cmd
-docker run --rm -p 8000:8000 -e DATABASE_URL="postgresql://USER:PASSWORD@HOST/DB?sslmode=require" -e DJANGO_SECRET_KEY=dev-secret-change-me -e DJANGO_DEBUG=False -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1 -e JWT_SECRET=dev-jwt-secret -e CELERY_TASK_ALWAYS_EAGER=True -e SEED_DEMO_DATA=true lighthouse-schools
+docker run --rm -p 8000:8000 -e DATABASE_URL="postgresql://USER:PASSWORD@HOST/DB?sslmode=require" -e DJANGO_SECRET_KEY=dev-secret-change-me -e DJANGO_DEBUG=False -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1 -e JWT_SECRET=dev-jwt-secret -e CELERY_TASK_ALWAYS_EAGER=True lighthouse-schools
 ```
 
 Then open http://localhost:8000.
@@ -253,7 +250,9 @@ Then open http://localhost:8000.
   Neon connection string includes `?sslmode=require`. If Neon rejects the
   connection with a `channel_binding` error, remove `&channel_binding=require`
   from the connection string.
-- **Login fails:** make sure `SEED_DEMO_DATA=true` on the first deploy, or
-  create a user in the Django admin (`/django-admin/`).
+- **Login fails:** the admin account is created by `bootstrap` on first boot
+  (default `admin@lighthouse.ng` / `Admin@12345`, overridable via
+  `BOOTSTRAP_ADMIN_*` env vars), or create a user in the Django admin
+  (`/django-admin/`).
 - **CORS error (only if you split the frontend onto another domain later):**
   add that domain to `CORS_ALLOWED_ORIGINS` and redeploy.

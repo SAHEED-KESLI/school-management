@@ -1,12 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-const DEMO_ACCOUNTS = [
-  { label: 'Admin', email: 'admin@lighthouse.ng', password: 'password123', role: 'admin' },
-  { label: 'Teacher', email: 'teacher@lighthouse.ng', password: 'password123', role: 'teacher' },
-  { label: 'Parent', email: 'parent@lighthouse.ng', password: 'password123', role: 'parent' },
-  { label: 'Student', email: 'student@lighthouse.ng', password: 'password123', role: 'student' },
-];
-
 const ROLE_HOME: Record<string, string> = {
   admin: '/admin/dashboard',
   teacher: '/teacher/dashboard',
@@ -30,16 +23,15 @@ async function setAuthSession(page, role: string) {
 }
 
 test.describe('Authentication & Role Routing', () => {
-  test('login page loads with all demo account buttons', async ({ page }) => {
+  test('login page loads with the sign-in form', async ({ page }) => {
     await page.goto('/login');
     await expect(page).toHaveURL('/login');
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
-    for (const account of DEMO_ACCOUNTS) {
-      await expect(page.locator(`button:has-text("${account.label}")`)).toBeVisible();
-    }
     await expect(page.locator('#login-email')).toBeVisible();
     await expect(page.locator('#login-password')).toBeVisible();
     await expect(page.locator('button[type="submit"]')).toBeVisible();
+    // No demo account quick-fill buttons — accounts are created by the admin.
+    await expect(page.locator('section:has-text("Demo accounts")')).toHaveCount(0);
   });
 
   test('password visibility toggle works', async ({ page }) => {

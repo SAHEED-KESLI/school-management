@@ -27,14 +27,6 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
-// // TODO: Replace with real API - Phase Backend (demo credentials for mock mode only)
-const demoAccounts = [
-  { label: "Admin", email: "admin@lighthouse.ng" },
-  { label: "Teacher", email: "teacher@lighthouse.ng" },
-  { label: "Parent", email: "parent@lighthouse.ng" },
-  { label: "Student", email: "student@lighthouse.ng" },
-];
-
 export default function LoginPage() {
   const { login, user, token } = useAuth();
   const navigate = useNavigate();
@@ -46,7 +38,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -73,12 +64,6 @@ export default function LoginPage() {
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "Unable to sign in right now. Please try again.");
     }
-  };
-
-  const fillDemo = (email: string) => {
-    setServerError(null);
-    setValue("email", email, { shouldValidate: true, shouldDirty: true });
-    setValue("password", "password123", { shouldValidate: true, shouldDirty: true });
   };
 
   return (
@@ -209,32 +194,6 @@ export default function LoginPage() {
             Create account
           </Link>
         </p>
-      </section>
-
-      <section className="rounded-2xl border border-dashed border-border bg-white/70 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-1">
-          <p className="text-[12px] font-semibold text-navy">Demo accounts</p>
-          <p className="text-[11px] text-muted-foreground">
-            Password: <span className="font-semibold text-navy">password123</span>
-          </p>
-        </div>
-        <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
-          Tap a role to fill the form. Any email works; the role comes from the email prefix.
-        </p>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {demoAccounts.map((account) => (
-            <Button
-              key={account.label}
-              type="button"
-              variant="outline"
-              size="sm"
-              className="w-full text-[12px]"
-              onClick={() => fillDemo(account.email)}
-            >
-              {account.label}
-            </Button>
-          ))}
-        </div>
       </section>
 
       <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-muted-foreground lg:hidden">
