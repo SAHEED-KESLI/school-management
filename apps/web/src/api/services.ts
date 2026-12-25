@@ -198,6 +198,8 @@ export async function listStudents(): Promise<Student[]> {
     parentName: row.parent_name ?? "",
     parentPhone: row.parent_phone ?? "",
     parentEmail: row.parent_email ?? "",
+    parentStatus: row.parent_status === "pending" ? "pending" : row.parent_status === "active" ? "active" : null,
+    portalStatus: row.portal_status === "pending" ? "pending" : row.portal_status === "active" ? "active" : null,
     feeStatus: mapFeeStatus(row.fee_status),
     feeBalance: Number(row.fee_balance ?? 0),
     feePlan: row.fee_plan ?? "Day Student — Term 1 Tuition",
@@ -244,6 +246,8 @@ export function mapStudent(row: any): Student {
     parentName: row.parent_name ?? "",
     parentPhone: row.parent_phone ?? "",
     parentEmail: row.parent_email ?? "",
+    parentStatus: row.parent_status === "pending" ? "pending" : row.parent_status === "active" ? "active" : null,
+    portalStatus: row.portal_status === "pending" ? "pending" : row.portal_status === "active" ? "active" : null,
     feeStatus: mapFeeStatus(row.fee_status),
     feeBalance: Number(row.fee_balance ?? 0),
     feePlan: row.fee_plan ?? "Day Student — Term 1 Tuition",
@@ -291,7 +295,9 @@ export async function listTeachers(): Promise<Teacher[]> {
       typeof row.class_teacher_of === "string"
         ? row.class_teacher_of || null
         : (Array.isArray(row.class_teacher_of) && row.class_teacher_of[0]?.name) || null,
-    status: "Active",
+    status: ["Pending setup", "Active", "Inactive", "On Leave"].includes(row.status)
+      ? row.status
+      : "Active",
     yearsAtSchool: 0,
   }));
 }
@@ -333,7 +339,7 @@ export async function addTeacher(input: AddTeacherInput): Promise<Teacher> {
     primarySubject: input.primarySubject,
     subjects: input.primarySubject ? [input.primarySubject] : [],
     classTeacherOf: input.assignedClass,
-    status: "Active",
+    status: "Pending setup",
     yearsAtSchool: 0,
   };
 }

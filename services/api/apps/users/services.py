@@ -220,6 +220,8 @@ def serialize_invitation(inv: Invitation) -> dict:
         "status": status,
         "createdAt": inv.created_at.isoformat(),
         "acceptedAt": inv.accepted_at.isoformat() if inv.accepted_at else None,
+        "acceptedByName": inv.accepted_by.full_name if inv.accepted_by else None,
+        "userId": str(inv.user_id) if inv.user_id else "",
     }
 
 
@@ -332,6 +334,36 @@ def enroll_request(validated_data: dict) -> dict:
     return {"id": str(req.id), "status": "pending"}
 
 
+def _issue_invitation(actor: User, *, email: str, role: str, school: School, user: User | None = None) -> dict:
+    """Create an Invitation row (optionally linked to a pending user) + email the link."""
+    token = secrets.token_urlsafe(32)
+    expires_at = timezone.now() + timedelta(days=7)
+    inv = Invitation.objects.create(
+        email=email,
+        role=role,
+        school=school,
+        token=token,
+        invited_by=actor,
+        user=user,
+        expires_at=expires_at,
+    )
+    link = f"{settings.FRONTEND_URL}/invite/{token}"
+    sent = _safe_send_mail(
+        f"Set up your {role} profile on {school.name}",
+        (
+            "Hello,\n\n"
+            f"{school.name} has added you to Lighthouse Schools as a {role}.\n\n"
+            f"Set up your profile and create your password here:\n{link}\n\n"
+            f"This link expires on {expires_at:%d %b %Y %H:%M} UTC.\n"
+            "If you were not expecting this invitation, you can ignore this email."
+        ),
+        email,
+    )
+    data = serialize_invitation(inv)
+    data.update({"token": token, "inviteUrl": link, "emailSent": sent})
+    return data
+
+
 @transaction.atomic
 def create_invitation(actor: User, validated_data: dict) -> dict:
     email = validated_data["email"].strip().lower()
@@ -343,32 +375,25 @@ def create_invitation(actor: User, validated_data: dict) -> dict:
     school = _resolve_school(validated_data.get("schoolId"), actor=actor)
     if school.status != School.STATUS_ACTIVE:
         raise ValidationError({"schoolId": ["This school is inactive."]})
+    return _issue_invitation(actor, email=email, role=role, school=school)
 
-    token = secrets.token_urlsafe(32)
-    expires_at = timezone.now() + timedelta(days=7)
-    inv = Invitation.objects.create(
-        email=email,
-        role=role,
+
+@transaction.atomic
+def send_profile_setup_invitation(actor: User, user: User, school: School | None = None) -> dict:
+    """Email a profile-setup link to a pre-created (pending) teacher/parent/student.
+
+    The account already exists in a `pending` state (created by the admin when
+    adding a teacher/student/parent). This invitation is the activation path:
+    the recipient clicks the link, completes their profile and sets a password.
+    """
+    school = school or _resolve_school(None, actor=actor)
+    return _issue_invitation(
+        actor,
+        email=user.email.strip().lower(),
+        role=user.role,
         school=school,
-        token=token,
-        invited_by=actor,
-        expires_at=expires_at,
+        user=user,
     )
-    link = f"{settings.FRONTEND_URL}/invite/{token}"
-    sent = _safe_send_mail(
-        f"Invitation to join {school.name} on Lighthouse Schools",
-        (
-            "Hello,\n\n"
-            f"{school.name} has invited you to join Lighthouse Schools as a {role}.\n\n"
-            f"Set your password and activate your account here:\n{link}\n\n"
-            f"This invitation expires on {expires_at:%d %b %Y %H:%M} UTC.\n"
-            "If you were not expecting this invitation, you can ignore this email."
-        ),
-        email,
-    )
-    data = serialize_invitation(inv)
-    data.update({"token": token, "inviteUrl": link, "emailSent": sent})
-    return data
 
 
 def list_invitations(school_id=None) -> list[dict]:
@@ -415,9 +440,58 @@ def get_invitation_by_token(token: str) -> dict:
     }
 
 
+def _next_teacher_employee_id() -> str:
+    from apps.teachers.models import Teacher
+
+    sequence = Teacher.objects.count() + 1
+    while Teacher.objects.filter(employee_id=f"TCH-{sequence:03d}").exists():
+        sequence += 1
+    return f"TCH-{sequence:03d}"
+
+
+def _next_student_admission_no() -> str:
+    from apps.students.models import Student
+
+    year = timezone.now().year
+    sequence = Student.objects.count() + 1
+    while True:
+        candidate = f"LHS-{year}-{sequence:04d}"
+        if not Student.objects.filter(admission_no__iexact=candidate).exists():
+            return candidate
+        sequence += 1
+
+
+def _ensure_role_profile(user: User) -> None:
+    """Create the role-specific profile row if the invited user does not have one."""
+    if user.role == "parent":
+        Parent.objects.get_or_create(user=user, defaults={"phone": user.phone})
+    elif user.role == "teacher":
+        from apps.teachers.models import Teacher
+
+        if not Teacher.objects.filter(user=user).exists():
+            Teacher.objects.create(user=user, employee_id=_next_teacher_employee_id())
+    elif user.role == "student":
+        from apps.students.models import Student
+
+        if not Student.objects.filter(user=user).exists():
+            Student.objects.create(
+                user=user,
+                admission_no=_next_student_admission_no(),
+                first_name=user.first_name,
+                last_name=user.last_name,
+            )
+
+
 @transaction.atomic
-def accept_invitation(token: str, password: str) -> dict:
-    inv = Invitation.objects.select_related("school").filter(token=token).first()
+def accept_invitation(
+    token: str,
+    password: str,
+    *,
+    first_name: str = "",
+    last_name: str = "",
+    phone: str = "",
+) -> tuple[User, dict]:
+    inv = Invitation.objects.select_related("school", "user").filter(token=token).first()
     error = ValidationError({"token": ["This invitation is invalid or has expired."]})
     if inv is None:
         raise error
@@ -428,37 +502,57 @@ def accept_invitation(token: str, password: str) -> dict:
         raise error
 
     email = inv.email.strip().lower()
-    if get_user_by_email(email):
+
+    # A pre-created pending account (admin added teacher/student/parent) is
+    # activated in place. Otherwise we look up / create the account from email.
+    user = inv.user if inv.user_id else get_user_by_email(email)
+    if user is not None and user.role != inv.role:
         raise ValidationError(
-            {"email": ["An account with this email already exists. Please sign in."]}
+            {"email": ["An account with this email already exists for another role."]}
         )
 
-    first_name = email.split("@")[0].replace(".", " ").replace("_", " ").title()
-    probe = User(email=email, role=inv.role, first_name=first_name)
+    first_name = (first_name or "").strip()
+    last_name = (last_name or "").strip()
+    phone = (phone or "").strip()
+    if not first_name:
+        first_name = email.split("@")[0].replace(".", " ").replace("_", " ").title()
+
+    probe = User(email=email, role=inv.role, first_name=first_name, last_name=last_name)
     try:
         validate_password(password, user=probe)
     except DjangoValidationError as exc:
         raise ValidationError({"password": list(exc.messages)}) from exc
 
-    user = User(
-        email=email,
-        role=inv.role,
-        first_name=first_name,
-        last_name="",
-        status=User.STATUS_ACTIVE,
-        school=inv.school,
-        is_active=True,
-    )
+    if user is None:
+        user = User(
+            email=email,
+            role=inv.role,
+            first_name=first_name,
+            last_name=last_name,
+            phone=phone,
+            status=User.STATUS_ACTIVE,
+            school=inv.school,
+            is_active=True,
+        )
+    else:
+        user.first_name = first_name
+        user.last_name = last_name
+        if phone:
+            user.phone = phone
+        if user.school_id is None and inv.school_id:
+            user.school = inv.school
+        user.status = User.STATUS_ACTIVE
+        user.is_active = True
+
     user.set_password(password)
     user.save()
-    if inv.role == "parent":
-        Parent.objects.get_or_create(user=user, defaults={"phone": ""})
+    _ensure_role_profile(user)
 
     inv.status = Invitation.STATUS_ACCEPTED
     inv.accepted_at = timezone.now()
     inv.accepted_by = user
     inv.save(update_fields=["status", "accepted_at", "accepted_by"])
-    return {"accepted": True, "email": email, "role": inv.role}
+    return user, issue_tokens_for_user(user)
 
 
 def list_approval_requests(school_id=None) -> list[dict]:

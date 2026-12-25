@@ -36,6 +36,10 @@ export interface Student {
   parentName: string;
   parentPhone: string;
   parentEmail: string;
+  /** Parent portal profile-setup status: "active" | "pending" | null. */
+  parentStatus?: "active" | "pending" | null;
+  /** Student portal profile-setup status: "active" | "pending" | null. */
+  portalStatus?: "active" | "pending" | null;
   feeStatus: FeeStatus;
   feeBalance: number;
   feePlan: string;
@@ -57,7 +61,7 @@ export interface Teacher {
   primarySubject: string;
   subjects: string[];
   classTeacherOf: string | null;
-  status: "Active" | "On Leave";
+  status: "Active" | "On Leave" | "Pending setup" | "Inactive";
   yearsAtSchool: number;
 }
 

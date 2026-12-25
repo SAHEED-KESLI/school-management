@@ -48,12 +48,17 @@ class TeacherListCreateView(APIView):
     def post(self, request):
         serializer = TeacherCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        teacher, temporary_password = services.create_teacher(serializer.validated_data)
+        teacher, invitation = services.create_teacher(
+            serializer.validated_data, actor=request.user
+        )
         fresh = selectors.get_teacher_by_id(teacher.pk)
         data = TeacherListSerializer(fresh).data
-        if temporary_password:
-            data = {**data, "temporary_password": temporary_password}
-        return created(data, "Teacher added successfully.")
+        if invitation:
+            data = {**data, "invitation": invitation}
+        return created(
+            data,
+            "Teacher added. A profile setup invitation has been emailed.",
+        )
 
 
 class TeacherMeView(APIView):

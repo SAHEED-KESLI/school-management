@@ -23,6 +23,8 @@ class StudentListSerializer(serializers.ModelSerializer):
     parent_name = serializers.SerializerMethodField()
     parent_phone = serializers.SerializerMethodField()
     parent_email = serializers.SerializerMethodField()
+    parent_status = serializers.SerializerMethodField()
+    portal_status = serializers.SerializerMethodField()
     active = serializers.BooleanField(read_only=True)
     fee_billed = serializers.DecimalField(
         max_digits=12, decimal_places=2, read_only=True, default=Decimal("0.00")
@@ -57,6 +59,8 @@ class StudentListSerializer(serializers.ModelSerializer):
             "parent_name",
             "parent_phone",
             "parent_email",
+            "parent_status",
+            "portal_status",
             "status",
             "active",
             "medical_notes",
@@ -95,6 +99,16 @@ class StudentListSerializer(serializers.ModelSerializer):
 
     def get_parent_email(self, obj: Student):
         return obj.parent.user.email if obj.parent_id and obj.parent else None
+
+    def get_parent_status(self, obj: Student):
+        if not obj.parent_id or not obj.parent:
+            return None
+        return obj.parent.user.status
+
+    def get_portal_status(self, obj: Student):
+        if not obj.user_id or not obj.user:
+            return None
+        return obj.user.status
 
     def _billed_paid(self, obj: Student):
         billed = getattr(obj, "fee_billed", None) or Decimal("0.00")

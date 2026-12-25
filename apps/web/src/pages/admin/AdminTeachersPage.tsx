@@ -138,6 +138,12 @@ export default function AdminTeachersPage() {
 
   const teacherName = (id: string) => teacherById.get(id)?.name ?? "Unassigned";
 
+  const teacherStatusVariant = (status: string): "success" | "warning" | "muted" => {
+    if (status === "Active") return "success";
+    if (status === "Pending setup") return "warning";
+    return "muted";
+  };
+
   /* ---- Forms ---- */
   const addForm = useForm<AddTeacherValues>({
     resolver: zodResolver(addTeacherSchema),
@@ -177,8 +183,8 @@ export default function AdminTeachersPage() {
       setShowSalaryInput(false);
       addForm.reset(ADD_TEACHER_DEFAULTS);
       toast({
-        title: "Teacher added",
-        description: `${created.name} was added to the teaching staff. Monthly salary saved to the private payroll ledger.`,
+        title: "Teacher added — invitation sent",
+        description: `${created.name} was added and a profile setup link was emailed to ${created.email}. They will appear as "Pending setup" until they complete their profile.`,
       });
     },
     onError: (error) => {
@@ -435,7 +441,7 @@ export default function AdminTeachersPage() {
                             )}
                           </TableCell>
                           <TableCell className="text-center">
-                            <Badge variant={teacher.status === "Active" ? "success" : "warning"}>{teacher.status}</Badge>
+                            <Badge variant={teacherStatusVariant(teacher.status)}>{teacher.status}</Badge>
                           </TableCell>
                           <TableCell>{renderSalaryCell(teacher)}</TableCell>
                         </TableRow>
@@ -461,7 +467,7 @@ export default function AdminTeachersPage() {
                             <p className="truncate text-[12px] text-muted-foreground">{teacher.email}</p>
                           </div>
                         </div>
-                        <Badge variant={teacher.status === "Active" ? "success" : "warning"}>{teacher.status}</Badge>
+                        <Badge variant={teacherStatusVariant(teacher.status)}>{teacher.status}</Badge>
                       </div>
                       <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3 text-[12px]">
                         <div>

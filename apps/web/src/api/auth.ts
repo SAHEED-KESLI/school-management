@@ -50,9 +50,11 @@ export interface InvitationItem {
   email: string;
   role: string;
   schoolId: string;
-  status: "pending" | "accepted" | "expired";
+  status: "pending" | "accepted" | "expired" | "revoked";
   createdAt: string;
   acceptedAt: string | null;
+  acceptedByName?: string | null;
+  userId?: string;
 }
 
 /** POST /api/v1/admin/invitations/:id/revoke — Revoke a pending invitation. */
@@ -176,12 +178,27 @@ export async function getInvitationRequest(token: string): Promise<InvitationPub
   return api.get<InvitationPublic>(`/auth/invitations/${encodeURIComponent(token)}`, { skipAuth: true });
 }
 
-/** POST /api/v1/auth/invitations/:token/accept — Set password and activate invite. */
+/** POST /api/v1/auth/invitations/:token/accept — Set up profile and activate invite. */
+export interface AcceptInvitationPayload {
+  password: string;
+  first_name?: string;
+  last_name?: string;
+  phone?: string;
+}
+
+export interface AcceptInvitationResponse {
+  accepted: boolean;
+  role?: string;
+  access: string;
+  refresh: string;
+  user: unknown;
+}
+
 export async function acceptInvitationRequest(
   token: string,
-  payload: { password: string },
-): Promise<{ accepted: boolean; email?: string; role?: string }> {
-  return api.post(`/auth/invitations/${encodeURIComponent(token)}/accept`, payload, { skipAuth: true });
+  payload: AcceptInvitationPayload,
+): Promise<AcceptInvitationResponse> {
+  return api.post<AcceptInvitationResponse>(`/auth/invitations/${encodeURIComponent(token)}/accept`, payload, { skipAuth: true });
 }
 
 /** GET /api/v1/admin/invitations */

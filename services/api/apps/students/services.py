@@ -26,15 +26,15 @@ def _resolve_class(class_id):
     return school_class
 
 
-def _resolve_or_create_parent(parent_id, parent_data, student_last_name: str = "") -> Parent | None:
+def _resolve_or_create_parent(parent_id, parent_data, student_last_name: str = "", actor=None) -> tuple[Parent | None, dict | None]:
     if parent_id:
         parent = Parent.objects.select_related("user").filter(pk=parent_id).first()
         if parent is None:
             raise ValidationError({"parent_id": ["Parent not found."]})
-        return parent
+        return parent, None
 
     if not parent_data:
-        return None
+        return None, None
 
     email = parent_data["email"].strip().lower()
     user = User.objects.filter(email__iexact=email).first()
@@ -50,7 +50,7 @@ def _resolve_or_create_parent(parent_id, parent_data, student_last_name: str = "
                 "occupation": parent_data.get("occupation", ""),
             },
         )
-        return parent
+        return parent, None
 
     first_name = (parent_data.get("first_name") or "").strip()
     last_name = (parent_data.get("last_name") or "").strip() or student_last_name
@@ -64,37 +64,54 @@ def _resolve_or_create_parent(parent_id, parent_data, student_last_name: str = "
         )
     user = User.objects.create_user(
         email=email,
-        password=None,  # parent sets password via forgot-password OTP
+        password=None,
         role="parent",
         first_name=first_name,
         last_name=last_name,
         phone=parent_data.get("phone", "") or "",
+        status=User.STATUS_PENDING,
     )
-    return Parent.objects.create(
+    parent = Parent.objects.create(
         user=user,
         phone=parent_data.get("phone", "") or "",
         occupation=parent_data.get("occupation", "") or "",
     )
 
+    invitation = None
+    if actor is not None:
+        from apps.users.services import send_profile_setup_invitation
+
+        invitation = send_profile_setup_invitation(actor, user)
+
+    return parent, invitation
+
 
 @transaction.atomic
-def enroll_student(data: dict) -> Student:
+def enroll_student(data: dict, *, actor=None) -> tuple[Student, dict]:
     school_class = _resolve_class(data["class_id"])
-    parent = _resolve_or_create_parent(data.get("parent_id"), data.get("parent"), data["last_name"])
+    parent, parent_invitation = _resolve_or_create_parent(
+        data.get("parent_id"), data.get("parent"), data["last_name"], actor=actor
+    )
 
     admission_no = (data.get("admission_no") or "").strip() or _next_admission_no()
     if Student.objects.filter(admission_no__iexact=admission_no).exists():
         raise ValidationError({"admission_no": ["A student with this admission number already exists."]})
 
+    student_invitation = None
     user = None
     if data.get("email"):
         user = User.objects.create_user(
             email=data["email"].strip().lower(),
-            password=data.get("password"),
+            password=None,
             role="student",
             first_name=data["first_name"].strip(),
             last_name=data["last_name"].strip(),
+            status=User.STATUS_PENDING,
         )
+        if actor is not None:
+            from apps.users.services import send_profile_setup_invitation
+
+            student_invitation = send_profile_setup_invitation(actor, user)
 
     student = Student.objects.create(
         user=user,
@@ -108,7 +125,13 @@ def enroll_student(data: dict) -> Student:
         medical_notes=data.get("medical_notes") or "",
         status="active",
     )
-    return student
+
+    invitations = {}
+    if parent_invitation:
+        invitations["parent"] = parent_invitation
+    if student_invitation:
+        invitations["student"] = student_invitation
+    return student, invitations
 
 
 @transaction.atomic

@@ -1,6 +1,4 @@
 """Write services for teachers (admin creates/updates, private salary)."""
-import secrets
-
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
@@ -25,18 +23,13 @@ def _resolve_class(class_teacher_id):
 
 
 @transaction.atomic
-def create_teacher(data: dict) -> tuple[Teacher, str | None]:
-    """Create a teacher user + profile.
+def create_teacher(data: dict, *, actor=None) -> tuple[Teacher, dict | None]:
+    """Create a teacher account (pending profile setup) + email a setup invitation.
 
-    Returns (teacher, temporary_password). temporary_password is only set when
-    the admin did not supply a password (auto-generated one-time password).
+    Email is the source of truth: the account is created in a `pending` state
+    with no usable password. The teacher receives an invitation link to set up
+    their profile and choose a password. Returns (teacher, invitation_data).
     """
-    temporary_password = None
-    password = data.get("password")
-    if not password:
-        temporary_password = secrets.token_urlsafe(8)
-        password = temporary_password
-
     employee_id = (data.get("employee_id") or "").strip() or _next_employee_id()
     if Teacher.objects.filter(employee_id__iexact=employee_id).exists():
         raise ValidationError({"employee_id": ["A teacher with this employee ID already exists."]})
@@ -47,11 +40,12 @@ def create_teacher(data: dict) -> tuple[Teacher, str | None]:
 
     user = User.objects.create_user(
         email=data["email"].strip().lower(),
-        password=password,
+        password=None,
         role="teacher",
         first_name=data["first_name"].strip(),
         last_name=data["last_name"].strip(),
         phone=data.get("phone", "") or "",
+        status=User.STATUS_PENDING,
     )
     teacher = Teacher.objects.create(
         user=user,
@@ -72,7 +66,13 @@ def create_teacher(data: dict) -> tuple[Teacher, str | None]:
                 school_class=school_class, subject=subject, teacher=teacher
             )
 
-    return teacher, temporary_password
+    invitation = None
+    if actor is not None:
+        from apps.users.services import send_profile_setup_invitation
+
+        invitation = send_profile_setup_invitation(actor, user)
+
+    return teacher, invitation
 
 
 @transaction.atomic

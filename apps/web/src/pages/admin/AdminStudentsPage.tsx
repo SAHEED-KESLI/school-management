@@ -217,8 +217,8 @@ export default function AdminStudentsPage() {
       setSearch("");
       setClassFilter("all");
       toast({
-        title: "Student enrolled",
-        description: `${created.firstName} ${created.lastName} was added to ${created.className} with admission no. ${created.admissionNo}.`,
+        title: "Student enrolled — guardian invited",
+        description: `${created.firstName} ${created.lastName} was added to ${created.className}. A profile setup link was emailed to ${created.parentEmail}.`,
       });
     },
     onError: (error) => {
@@ -454,6 +454,11 @@ export default function AdminStudentsPage() {
                               <p className="truncate text-[12px] text-muted-foreground">
                                 Parent: {student.parentName}
                               </p>
+                              {student.parentStatus === "pending" ? (
+                                <p className="truncate text-[12px] font-medium text-warning-foreground">
+                                  Guardian profile not set up
+                                </p>
+                              ) : null}
                             </div>
                           </div>
                         </TableCell>
@@ -546,6 +551,9 @@ export default function AdminStudentsPage() {
                   ) : (
                     <Badge variant="muted">Inactive</Badge>
                   )}
+                  {selectedStudent.parentStatus === "pending" ? (
+                    <Badge variant="warning">Guardian setup pending</Badge>
+                  ) : null}
                   {selectedGrade ? <GradeBadge grade={selectedGrade} /> : null}
                 </div>
               </SheetHeader>

@@ -170,6 +170,16 @@ class Invitation(models.Model):
 
     email = models.EmailField()
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    # Optional link to a pre-created (pending) account. When the admin adds a
+    # teacher/student/parent directly, the account is created in a "pending"
+    # state and this invitation is how they activate it by setting up a profile.
+    user = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="invitations",
+    )
     school = models.ForeignKey(
         School,
         null=True,

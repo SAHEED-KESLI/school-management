@@ -48,11 +48,14 @@ function StatusBadge({ status }: { status: string }) {
     pending: "warning",
     accepted: "success",
     expired: "muted",
+    revoked: "muted",
   };
+  const label =
+    status === "accepted"
+      ? "Profile set up"
+      : status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <Badge variant={variants[status] ?? "muted"}>
-      {status.charAt(0).toUpperCase() + status.slice(1)}
-    </Badge>
+    <Badge variant={variants[status] ?? "muted"}>{label}</Badge>
   );
 }
 
@@ -254,6 +257,11 @@ export default function InvitationManagementPage() {
                           <Mail className="size-4 text-muted-foreground" aria-hidden="true" />
                           <div>
                             <p className="text-sm font-medium text-foreground">{invitation.email}</p>
+                            {invitation.acceptedByName ? (
+                              <p className="text-[12px] text-muted-foreground">
+                                Set up by {invitation.acceptedByName}
+                              </p>
+                            ) : null}
                           </div>
                         </div>
                       </TableCell>

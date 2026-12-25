@@ -56,12 +56,14 @@ class StudentListCreateView(APIView):
     def post(self, request):
         serializer = StudentCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        student = services.enroll_student(serializer.validated_data)
-        fresh = selectors.get_student_by_id(student.pk)
-        return created(
-            _detail_payload(fresh, include_unpublished=True),
-            "Student enrolled successfully.",
+        student, invitations = services.enroll_student(
+            serializer.validated_data, actor=request.user
         )
+        fresh = selectors.get_student_by_id(student.pk)
+        data = _detail_payload(fresh, include_unpublished=True)
+        if invitations:
+            data = {**data, "invitations": invitations}
+        return created(data, "Student enrolled successfully.")
 
 
 class StudentDetailView(APIView):

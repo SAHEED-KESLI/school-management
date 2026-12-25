@@ -165,8 +165,22 @@ class InvitationAcceptView(APIView):
     def post(self, request, token: str):
         serializer = InvitationAcceptSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        data = services.accept_invitation(token, serializer.validated_data["password"])
-        return ok(data, message="Invitation accepted. You can now sign in.")
+        user, tokens = services.accept_invitation(
+            token,
+            serializer.validated_data["password"],
+            first_name=serializer.validated_data.get("first_name", ""),
+            last_name=serializer.validated_data.get("last_name", ""),
+            phone=serializer.validated_data.get("phone", ""),
+        )
+        return ok(
+            {
+                **tokens,
+                "accepted": True,
+                "role": user.role,
+                "user": UserMeSerializer(user).data,
+            },
+            message="Invitation accepted.",
+        )
 
 
 class ApprovalListView(APIView):

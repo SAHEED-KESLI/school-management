@@ -17,8 +17,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { acceptInvitationRequest, getInvitationRequest } from "@/api/auth";
+import { homePathForRole, useAuth } from "@/app/auth-context";
 
 const acceptSchema = z.object({
+  firstName: z.string().trim().min(1, "First name is required.").max(100, "Keep the first name under 100 characters."),
+  lastName: z.string().trim().min(1, "Last name is required.").max(100, "Keep the last name under 100 characters."),
+  phone: z.string().trim().max(20, "Keep the phone number under 20 characters.").optional().or(z.literal("")),
   password: z.string().min(1, "Password is required.").min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string().min(1, "Confirm your password."),
 }).refine((values) => values.password === values.confirmPassword, {
@@ -31,6 +35,7 @@ type AcceptValues = z.infer<typeof acceptSchema>;
 export default function InviteAcceptancePage() {
   const navigate = useNavigate();
   const { token } = useParams<{ token: string }>();
+  const { establishSession } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -74,7 +79,7 @@ export default function InviteAcceptancePage() {
     resolver: zodResolver(acceptSchema),
     mode: "onBlur",
     reValidateMode: "onChange",
-    defaultValues: { password: "", confirmPassword: "" },
+    defaultValues: { firstName: "", lastName: "", phone: "", password: "", confirmPassword: "" },
   });
 
   const onSubmit = async (values: AcceptValues) => {
@@ -85,11 +90,17 @@ export default function InviteAcceptancePage() {
     }
     setIsSubmitting(true);
     try {
-      await acceptInvitationRequest(token, { password: values.password });
-      const email = inviteEmail || "";
-      navigate(email ? `/login?email=${encodeURIComponent(email)}` : "/login", {
-        state: { from: "/invite-success" },
+      const result = await acceptInvitationRequest(token, {
+        password: values.password,
+        first_name: values.firstName,
+        last_name: values.lastName,
+        phone: values.phone || "",
       });
+      const user = establishSession(
+        { access: result.access, refresh: result.refresh },
+        result.user,
+      );
+      navigate(homePathForRole(user.role), { replace: true });
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "This invitation is invalid or has expired. Contact your school admin for a new link.");
     } finally {
@@ -106,9 +117,9 @@ export default function InviteAcceptancePage() {
           </span>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#047857]">Accept invitation</p>
-            <h1 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.02em] text-navy sm:text-[24px]">Set your password</h1>
+            <h1 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.02em] text-navy sm:text-[24px]">Set up your profile</h1>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              You&apos;ve been invited to join a Lighthouse school. Create a password to complete your account.
+              You&apos;ve been invited to join a Lighthouse school. Complete your profile and create a password to activate your account.
             </p>
           </div>
         </div>
@@ -139,6 +150,60 @@ export default function InviteAcceptancePage() {
                 aria-label="Invitation email (read-only)"
               />
             </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="invite-first-name">First name</Label>
+              <Input
+                id="invite-first-name"
+                autoComplete="given-name"
+                placeholder="e.g. Ngozi"
+                aria-invalid={Boolean(errors.firstName)}
+                aria-describedby={errors.firstName ? "invite-first-name-error" : undefined}
+                {...register("firstName")}
+              />
+              {errors.firstName ? (
+                <p id="invite-first-name-error" role="alert" className="text-[12px] font-medium text-destructive">
+                  {errors.firstName.message}
+                </p>
+              ) : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="invite-last-name">Last name</Label>
+              <Input
+                id="invite-last-name"
+                autoComplete="family-name"
+                placeholder="e.g. Okafor"
+                aria-invalid={Boolean(errors.lastName)}
+                aria-describedby={errors.lastName ? "invite-last-name-error" : undefined}
+                {...register("lastName")}
+              />
+              {errors.lastName ? (
+                <p id="invite-last-name-error" role="alert" className="text-[12px] font-medium text-destructive">
+                  {errors.lastName.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="invite-phone">Phone number (optional)</Label>
+            <Input
+              id="invite-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="e.g. 0803 000 0000"
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? "invite-phone-error" : undefined}
+              {...register("phone")}
+            />
+            {errors.phone ? (
+              <p id="invite-phone-error" role="alert" className="text-[12px] font-medium text-destructive">
+                {errors.phone.message}
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">
@@ -211,7 +276,7 @@ export default function InviteAcceptancePage() {
               </>
             ) : (
               <>
-                Set password & sign in
+                Complete setup &amp; sign in
                 <ArrowRight className="size-4" aria-hidden="true" />
               </>
             )}

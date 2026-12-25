@@ -62,6 +62,8 @@ class TeacherListSerializer(serializers.ModelSerializer):
         return primary.name if primary else None
 
     def get_status(self, obj: Teacher) -> str:
+        if obj.user.status == "pending":
+            return "Pending setup"
         return "Active" if obj.user.is_active else "Inactive"
 
 

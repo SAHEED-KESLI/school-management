@@ -114,6 +114,8 @@ interface AuthContextValue {
   token: string | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
+  /** Replace the current session with an already-issued token pair (invite flow). */
+  establishSession: (tokens: { access: string; refresh?: string }, backendUser: unknown) => AuthUser;
   logout: () => void;
 }
 
@@ -140,6 +142,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user;
   }, []);
 
+  const establishSession = useCallback(
+    (tokens: { access: string; refresh?: string }, backendUser: unknown) => {
+      const user = mapBackendUser(backendUser);
+      setAuthTokens({ access: tokens.access, refresh: tokens.refresh });
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+      setToken(tokens.access);
+      setUser(user);
+      return user;
+    },
+    [],
+  );
+
   // When a refresh attempt fails inside `client.ts`, clear the session.
   useEffect(() => {
     setAuthFailureHandler(() => {
@@ -158,9 +172,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       isAuthenticated: Boolean(user && token),
       login,
+      establishSession,
       logout,
     }),
-    [user, token, login, logout],
+    [user, token, login, establishSession, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
